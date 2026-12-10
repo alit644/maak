@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F3 In Review` (`feat/f3-levantine-foods`)  ·  **الخطوة القادمة:** دمج `F3` ثم البدء بـ `F4 (Multi-Condition Rules Engine & Interactive Verdict Plate)`
+> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — Feature Loop` (`F1 ✅`, `F2 ✅`, `F3 ✅` على `main`)  ·  **الخطوة القادمة:** `Feature F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -29,6 +29,7 @@
 | **Phase 4 — UI/UX Design** | ✅ معتمد | `docs/ui-ux.md` (9 شاشات، توكنز الألوان والخط، "صحن الحكم التفاعلي") |
 | **Phase 5 — Feature Backlog** | ✅ معتمد | `docs/features.md` (`F1`–`F7` vertical slices + V1.1 backlog) |
 | **Phase 6 — Foundation** | ✅ مكتمل | Next.js `16.5.1` + Drizzle ORM (`db/schema.ts` + initial SQL migration) + Vitest + GitHub Actions CI + PWA manifest + Arabic RTL tokens + `AGENTS.md` |
+| **Phase 7 — Features F1..F3** | ✅ مكتمل على `main` | `F1` (Auth + Disclaimer + Patient Device Pass) · `F2` (Health Profile & Custom Limits) · `F3` (`40` أكلة شامية + `"use cache"` + Zero-AI Search) — `43/43` اختبار Vitest ناجح وCI أخضر |
 
 ---
 
@@ -40,9 +41,15 @@
    - تنبيهات حرجة فورية عند سكر `< 70` أو `>= 250 mg/dL` أو ضغط `>= 180/120`.
 2. **قلب النظام بدون AI (`ADR-002`):** محرّك القواعد الغذائية (`features/rules-engine/`) حتمي 100% (`Pure TypeScript` + قاعدة بيانات موثقة بمراجع `USDA` و`KDIGO/NKF` و`ADA`). طبقة المحادثة الذكية (`AI Chat`) مؤجلة إلى `V1.1` (`F8`).
 3. **الدخول والأمان (`ADR-003`):** `Better Auth` للمرافق + `Patient Device Pass` (رابط ربط لمرة واحدة لـ 15 دقيقة يُنشئ جلسة `HttpOnly` طويلة الأمد قابلة للإلغاء لهاتف الوالدة). الصلاحيات مفروضة 100% على الخادم مع منع IDOR.
-4. **تصميم كبار السن (`docs/ui-ux.md`):** خلفية دافئة `#FAF8F3` + لون أساسي أزرق هادئ دافئ `#1D5B8C` + خط `Alexandria` (`16px` للمرافق و`17–18px` للمريضة) + أزرار لا تقل عن `48–56px` + عدم الاعتماد على اللون وحده.
-5. **قاعدة Next.js 16:** اقرأ الأدلة ذات الصلة في `node_modules/next/dist/docs/` قبل كتابة أي API خاص بـ Next.js 16 (انظر `AGENTS.md`).
-6. **طريقة العمل (`engineer-mode` + Global Rules):** الرد بالعربية مع المصطلحات التقنية وأسماء الملفات بالإنجليزية؛ كل ميزة في فرع `feat/<short-name>`، تُختَبر وتجتاز `lint + typecheck + test + build` وCI أخضر، ثم **انتظار موافقة المستخدم** قبل الانتقال للميزة التالية.
+4. **الهوية البصرية المشرقة لكبار السن (`docs/ui-ux.md` + `antialgorithm`):** خلفية كريمية دافئة `#FAF8F3` + لون أساسي أزرق هادئ دافئ `#1D5B8C` (Hover `#16476E`) + أسطح صباحية `#EDF4FA` و`#FDF5E4` + خط `Alexandria` (`16px` للمرافق و`17–18px` للمريضة) + أزرار واضحة `>= 48–56px` + عدم الاعتماد على اللون وحده، وتصميم يبعث الحياة والتفاؤل بعيداً عن قوالب الـ AI الكئيبة أو الجداول الطبية الباردة.
+5. **قواعد Next.js 16 (`cacheComponents: true` مفعّل في `next.config.ts`):**
+   - اقرأ الأدلة ذات الصلة في `node_modules/next/dist/docs/` قبل كتابة أي API خاص بـ Next.js 16.
+   - **ممنوع** استخدام `export const dynamic = "force-dynamic"`؛ تُعزل قراءة الجلسة والبيانات اللحظية داخل `<Suspense>` مع `await connection()`، وتُستخدم `"use cache"` مع `cacheLife` و`cacheTag` للبيانات العامة المشتركة (مثل `features/foods/catalog-cache.ts`).
+   - لا تضع `= new Date()` كمعامل افتراضي لدالة تُستدعى قبل `await connection()`.
+6. **طريقة العمل المعتمدة مع صاحب المشروع (`engineer-mode` + Global Rules):**
+   - **خطوة بخطوة دائماً:** اعرض الخطة أولاً وانتظر الموافقة، ثم نفّذ **خطوة واحدة فقط في كل مرة**، أعطِ ملخصاً وانتظر مراجعة وموافقة المستخدم قبل الانتقال للخطوة التالية.
+   - في نماذج React، اجمع الحقول في كائن حالة منظم (`Object State`) بدل كثرة `useState` المتفرقة.
+   - كل ميزة في فرع `feat/<short-name>`، تجتاز `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` محلياً وCI أخضر عبر PR، ثم تُحدَّث `docs/features.md` و`handoff.md`.
 
 ---
 
@@ -53,16 +60,18 @@
 
 ---
 
-## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature Loop`)
+## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature F4`)
 
-تم دمج `F1` و`F2` في `main`، وإنجاز **الميزة الثالثة `F3 — Levantine Food Database & Zero-AI Search`** على فرع `feat/f3-levantine-foods` (بما فيها `40` أكلة شامية بمقاييس البيت، Next.js 16 `"use cache"` لقائمة الأكلات، وفلترة فورية محلية بدون طلبات للخادم مع كل حرف + تأخير `450ms` للبحث البعيد):
-- بعد اعتماد ودمج `F3` في `main`، ابدأ مباشرة من قلب المشروع **الميزة الرابعة `F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`** (تفاصيلها في `docs/features.md`):
-  1. اعرض خطة `F4` المختصرة وانتظر موافقة المستخدم (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
-  2. أنشئ فرع `feat/f4-rules-engine-verdict-plate` ونفّذ:
-     - محرّك القواعد الحتمي النقي (`features/rules-engine/` — `0 AI`) للأمراض الثلاثة معاً (`Strictest-Wins: 🔴 > 🟡 > 🟢`)، اقتراح أكبر حصة منزلية آمنة، وحاجز سلامة الإنسولين (عدم اقتراح قطع النشويات تماماً).
-     - `POST /api/foods/evaluate` + دمج شارة الحكم السريعة وفلتر `🟢 المناسب لي` في `/`.
-     - شاشة **«صحن الحكم التفاعلي»** الكاملة في `/foods/[slug]`.
-     - تغطية اختبارات شاملة 100% للمحرّك في `Vitest` (Unit + Integration).
+تم إنجاز ودمج **`F1` ✅** و**`F2` ✅** و**`F3` ✅** في `main` (`43/43` اختبار `Vitest` ناجح، وقاعدة Neon مغذّاة بالـ `40` أكلة شامية عبر `pnpm db:seed`).
+
+ابدأ الجلسة القادمة مباشرة من قلب المشروع **الميزة الرابعة `F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`** (تفاصيلها في `docs/features.md`):
+1. اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md` (قسم `F4`) و`docs/architecture.md` (قسم 2 و4) و`docs/ui-ux.md` (صحن الحكم التفاعلي).
+2. **اعرض خطة `F4` مقسّمة لخطوات صغيرة واضحة وانتظر موافقة المستخدم** قبل كتابة أي كود.
+3. أنشئ فرع `feat/f4-rules-engine-verdict-plate` ونفّذ خطوة بخطوة:
+   - محرّك القواعد الحتمي النقي (`features/rules-engine/` — `0 AI`) للأمراض الثلاثة معاً (`Strictest-Wins: 🔴 > 🟡 > 🟢`)، اقتراح أكبر حصة منزلية آمنة، وحاجز سلامة الإنسولين (عدم اقتراح قطع النشويات تماماً).
+   - `POST /api/foods/evaluate` + دمج شارة الحكم المبدئية وفلتر `🟢 المناسب لي` في البحث على `/`.
+   - شاشة **«صحن الحكم التفاعلي»** الحية والمشرقة في `/foods/[slug]` (تتغير لحظياً عند تبديل الحصة المنزلية مع العدسات الثلاث وصندوق التعديل الذكي).
+   - تغطية اختبارات شاملة 100% للمحرّك في `Vitest` (Unit + Integration).
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F4** وانتظر موافقتي قبل التنفيذ.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` (خطوة بخطوة مع انتظار موافقتي بعد كل خطوة) بدءاً من خطة الميزة **F4**.

@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | **F1** | Auth, Medical Disclaimer & Patient Device Pass | `FR-02`, `FR-10` | M | — | ✅ |
 | **F2** | Patient Health Profile & Custom Limits | `FR-01` | S | F1 | ✅ |
-| **F3** | Levantine Food Database & Zero-AI Search | `FR-03`, `FR-05` | M | F2 | 🟦 |
+| **F3** | Levantine Food Database & Zero-AI Search | `FR-03`, `FR-05` | M | F2 | ✅ |
 | **F4** | Multi-Condition Rules Engine & Interactive Verdict Plate | `FR-04`, `FR-10` | L | F2, F3 | ⬜ |
 | **F5** | Daily Meal Log & Remaining Budget | `FR-08` | M | F3, F4 | ⬜ |
 | **F6** | Home Glucose & BP Log + Critical Safety Alerts | `FR-09`, `FR-10` | M | F1, F5 | ⬜ |
