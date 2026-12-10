@@ -1,16 +1,20 @@
-import { ArrowLeft, CalendarCheck, HeartPulse } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PatientGreetingHero } from "@/components/layout/patient-greeting-hero";
 import { AuthDishPreview } from "@/features/auth/components/auth-dish-preview";
 import { getSessionContext } from "@/features/auth/session";
+import { getCachedStandardFoodsCatalog } from "@/features/foods/catalog-cache";
+import { FoodExplorer } from "@/features/foods/components/food-explorer";
 
 function HomeSkeleton() {
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 py-10">
       <div className="h-36 w-full animate-pulse rounded-3xl bg-surface" />
-      <div className="h-48 w-full animate-pulse rounded-3xl bg-surface" />
+      <div className="h-14 w-full animate-pulse rounded-2xl bg-surface" />
+      <div className="h-24 w-full animate-pulse rounded-2xl bg-surface" />
+      <div className="h-24 w-full animate-pulse rounded-2xl bg-surface" />
     </div>
   );
 }
@@ -68,66 +72,12 @@ async function HomeContent() {
     );
   }
 
+  const initialFoods = await getCachedStandardFoodsCatalog();
+
   return (
     <div className="space-y-6">
       <PatientGreetingHero patientDisplayName={session.patientDisplayName} />
-
-      {/* Living Levantine dish showcase — warm, appetizing, interactive */}
-      <section className="space-y-3">
-        <div className="flex items-baseline justify-between px-1">
-          <h2 className="text-lg font-bold text-ink">من سفرة البيت الشامي</h2>
-          <span className="text-xs font-medium text-ink-muted">
-            بدّلي الكمية وشوفي النتيجة
-          </span>
-        </div>
-        <AuthDishPreview />
-      </section>
-
-      {/* Warm daily companion shortcuts */}
-      <section
-        aria-label="رفيقك اليومي"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-      >
-        <Link
-          href="/readings"
-          className="group flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4 shadow-[0_8px_22px_-16px_rgba(26,36,31,0.18)] transition-all hover:border-brand/40 hover:bg-sunlit/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sunlit-warm text-sunlit-terracotta">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-bold text-ink">قياساتي اليوم</p>
-              <p className="text-xs text-ink-muted">
-                متابعة السكر والضغط بهدوء
-              </p>
-            </div>
-          </div>
-          <ArrowLeft
-            className="h-4 w-4 text-ink-muted transition-transform group-hover:-translate-x-1 group-hover:text-brand"
-            aria-hidden="true"
-          />
-        </Link>
-
-        <Link
-          href="/today"
-          className="group flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4 shadow-[0_8px_22px_-16px_rgba(26,36,31,0.18)] transition-all hover:border-brand/40 hover:bg-sunlit/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sunlit text-brand">
-              <CalendarCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-bold text-ink">توازن يومي</p>
-              <p className="text-xs text-ink-muted">وجباتي وما تبقى لي اليوم</p>
-            </div>
-          </div>
-          <ArrowLeft
-            className="h-4 w-4 text-ink-muted transition-transform group-hover:-translate-x-1 group-hover:text-brand"
-            aria-hidden="true"
-          />
-        </Link>
-      </section>
+      <FoodExplorer initialFoods={initialFoods} />
     </div>
   );
 }
