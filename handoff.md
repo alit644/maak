@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F2 In Review` (`feat/f2-patient-profile`)  ·  **الخطوة القادمة:** دمج `F2` ثم البدء بـ `F3 (Levantine Food Database)`
+> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F3 In Review` (`feat/f3-levantine-foods`)  ·  **الخطوة القادمة:** دمج `F3` ثم البدء بـ `F4 (Multi-Condition Rules Engine & Interactive Verdict Plate)`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -55,11 +55,14 @@
 
 ## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature Loop`)
 
-تم دمج **الميزة الأولى `F1`** في `main` وإنجاز **الميزة الثانية `F2 — Patient Health Profile & Custom Limits`** على فرع `feat/f2-patient-profile`:
-- بعد اعتماد ودمج `F2` في `main`، ابدأ مباشرة من **الميزة الثالثة `F3 — Levantine Food Database & Zero-AI Search`** (تفاصيلها في `docs/features.md`):
-  1. اسأل المستخدم أولاً إن أراد تزويدنا بقائمة بأكثر 20–30 أكلة شامية تأكلها والدته فعلياً لتضمينها بالكامل في بذرة الـ 40 أكلة الأولى.
-  2. اعرض خطة `F3` المختصرة وانتظر موافقته (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
-  3. أنشئ فرع `feat/f3-levantine-foods` ونفّذ: `arabic-normalizer` + سكريبت بذرة `40` أكلة شامية بمقاييس البيت + `GET /api/foods?q=&category=` + شاشة `/` للبحث الفوري والتصنيفات + اختبارات `Vitest`.
+تم دمج `F1` و`F2` في `main`، وإنجاز **الميزة الثالثة `F3 — Levantine Food Database & Zero-AI Search`** على فرع `feat/f3-levantine-foods` (بما فيها `40` أكلة شامية بمقاييس البيت، Next.js 16 `"use cache"` لقائمة الأكلات، وفلترة فورية محلية بدون طلبات للخادم مع كل حرف + تأخير `450ms` للبحث البعيد):
+- بعد اعتماد ودمج `F3` في `main`، ابدأ مباشرة من قلب المشروع **الميزة الرابعة `F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`** (تفاصيلها في `docs/features.md`):
+  1. اعرض خطة `F4` المختصرة وانتظر موافقة المستخدم (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
+  2. أنشئ فرع `feat/f4-rules-engine-verdict-plate` ونفّذ:
+     - محرّك القواعد الحتمي النقي (`features/rules-engine/` — `0 AI`) للأمراض الثلاثة معاً (`Strictest-Wins: 🔴 > 🟡 > 🟢`)، اقتراح أكبر حصة منزلية آمنة، وحاجز سلامة الإنسولين (عدم اقتراح قطع النشويات تماماً).
+     - `POST /api/foods/evaluate` + دمج شارة الحكم السريعة وفلتر `🟢 المناسب لي` في `/`.
+     - شاشة **«صحن الحكم التفاعلي»** الكاملة في `/foods/[slug]`.
+     - تغطية اختبارات شاملة 100% للمحرّك في `Vitest` (Unit + Integration).
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F3** وانتظر موافقتي قبل التنفيذ.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F4** وانتظر موافقتي قبل التنفيذ.
