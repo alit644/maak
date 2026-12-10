@@ -47,7 +47,7 @@
 ---
 
 ## 4. البنية التقنية المؤسَّسة حالياً
-- **Stack:** Next.js `16.5.1` (App Router, `app/` على الجذر) · React `19.3.1` · TypeScript `strict` · Tailwind CSS `4.3.3` · PostgreSQL (Neon / Postgres 16) · Drizzle ORM (`postgres` driver) · Better Auth · Zod · Vitest.
+- **Stack:** Next.js `16.5.1` (App Router, `app/` على الجذر) · React `19.3.1` · TypeScript `strict` · Tailwind CSS `4.3.3` · PostgreSQL (Neon / Postgres 16) · Drizzle ORM (`postgres` driver) · Better Auth · Zod · Vitest · `pnpm`.
 - **جداول قاعدة البيانات الجاهزة في `db/schema.ts`:** `users`, `sessions`, `accounts`, `verifications`, `patients`, `patient_limits`, `patient_pairing_tokens`, `patient_device_sessions`, `foods`, `food_portions`, `meal_logs`, `meal_log_items`, `health_readings`.
 - **ملفات الإعداد الجاهزة:** `drizzle.config.ts`, `db/index.ts`, `db/migrations/*`, `vitest.config.mts`, `.github/workflows/ci.yml`, `.env.example`, `app/manifest.ts`, `app/layout.tsx`, `app/globals.css`, `AGENTS.md`.
 
@@ -65,7 +65,7 @@
    - دوال حماية الخادم (`requireCaregiver`, `requirePatientOrCaregiver`) ومنع وصول جلسة المريضة إلى `/caregiver/*`.
    - الشاشات: `/login`, `/register`, `/pair/[code]`, `/caregiver/devices` + شريط التنقل السفلي المبسط للمريضة (3 تبويبات فقط) وتنقل المرافق.
    - اختبارات `Vitest` (unit + integration للـ token expiry وإلغاء الجلسة وIDOR).
-4. شغّل `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` وتأكد من نجاحها كلها، ثم ارفع الفرع وتحقق من **CI أخضر** وحدّث حالة `F1` في `docs/features.md` وهذه الوثيقة.
+4. شغّل `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` وتأكد من نجاحها كلها، ثم ارفع الفرع وتحقق من **CI أخضر** وحدّث حالة `F1` في `docs/features.md` وهذه الوثيقة.
 
 ### ملاحظة مفيدة قبل `F3`
 عند الوصول إلى `F3 (Levantine Food Database)`، اسأل المستخدم إن أراد تزويدنا بقائمة بأكثر 20–30 أكلة شامية تأكلها والدته فعلياً لتضمينها بالكامل في بذرة الأكلات الأولى (`40` أكلة).

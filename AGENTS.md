@@ -17,13 +17,14 @@ Read the relevant docs before making changes. If a change contradicts them, stop
 - `docs/decisions.md` — Architecture Decision Records (`ADR-001` to `ADR-004`)
 
 ## 3. Common Commands
-- Dev server: `npm run dev`
-- Lint: `npm run lint`
-- Typecheck: `npm run typecheck`
-- Tests: `npm test`
-- Build: `npm run build`
-- DB generate migration: `npm run db:generate`
-- DB apply migration: `npm run db:migrate`
+- Package manager: `pnpm` (`pnpm@12.21.0`)
+- Dev server: `pnpm dev`
+- Lint: `pnpm lint`
+- Typecheck: `pnpm typecheck`
+- Tests: `pnpm test`
+- Build: `pnpm build`
+- DB generate migration: `pnpm db:generate`
+- DB apply migration: `pnpm db:migrate`
 
 ## 4. Non-Negotiable Medical & Security Conventions
 - **Never calculate, suggest, or modify insulin or medication doses** anywhere in code or copy.

@@ -20,26 +20,26 @@
 
 ```bash
 # 1. تثبيت الحزم
-npm install
+pnpm install
 
 # 2. نسخ ملف البيئة وتعبئة DATABASE_URL و BETTER_AUTH_SECRET
 cp .env.example .env.local
 
 # 3. تطبيق migrations على قاعدة البيانات
-npm run db:migrate
+pnpm db:migrate
 
 # 4. تشغيل خادم التطوير
-npm run dev
+pnpm dev
 ```
 
 ## الأوامر الشائعة
-- `npm run dev` — تشغيل خادم التطوير
-- `npm run lint` — فحص ESLint
-- `npm run typecheck` — فحص TypeScript (`tsc --noEmit`)
-- `npm test` — تشغيل اختبارات Vitest
-- `npm run build` — بناء الإنتاج
-- `npm run db:generate` — توليد Drizzle SQL migration
-- `npm run db:migrate` — تطبيق migrations على قاعدة البيانات
+- `pnpm dev` — تشغيل خادم التطوير
+- `pnpm lint` — فحص ESLint
+- `pnpm typecheck` — توليد أنواع Next.js وفحص TypeScript (`next typegen && tsc --noEmit`)
+- `pnpm test` — تشغيل اختبارات Vitest
+- `pnpm build` — بناء الإنتاج
+- `pnpm db:generate` — توليد Drizzle SQL migration
+- `pnpm db:migrate` — تطبيق migrations على قاعدة البيانات
 
 ## التوثيق (`docs/`)
 - [`handoff.md`](./handoff.md) — ملخص الحالة الحالية والخطوة القادمة
