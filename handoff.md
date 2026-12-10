@@ -49,7 +49,7 @@
 ## 4. البنية التقنية المؤسَّسة حالياً
 - **Stack:** Next.js `16.5.1` (App Router, `app/` على الجذر) · React `19.3.1` · TypeScript `strict` · Tailwind CSS `4.3.3` · PostgreSQL (Neon / Postgres 16) · Drizzle ORM (`postgres` driver) · Better Auth · Zod · Vitest.
 - **جداول قاعدة البيانات الجاهزة في `db/schema.ts`:** `users`, `sessions`, `accounts`, `verifications`, `patients`, `patient_limits`, `patient_pairing_tokens`, `patient_device_sessions`, `foods`, `food_portions`, `meal_logs`, `meal_log_items`, `health_readings`.
-- **ملفات الإعداد الجاهزة:** `drizzle.config.ts`, `db/index.ts`, `db/migrations/*`, `vitest.config.ts`, `.github/workflows/ci.yml`, `.env.example`, `app/manifest.ts`, `app/layout.tsx`, `app/globals.css`, `AGENTS.md`.
+- **ملفات الإعداد الجاهزة:** `drizzle.config.ts`, `db/index.ts`, `db/migrations/*`, `vitest.config.mts`, `.github/workflows/ci.yml`, `.env.example`, `app/manifest.ts`, `app/layout.tsx`, `app/globals.css`, `AGENTS.md`.
 
 ---
 
