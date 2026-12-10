@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F1 In Review` (`feat/f1-auth-patient-pass`)  ·  **الخطوة القادمة:** موافقة المستخدم ودمج `F1` ثم البدء بـ `F2`
+> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F2 In Review` (`feat/f2-patient-profile`)  ·  **الخطوة القادمة:** دمج `F2` ثم البدء بـ `F3 (Levantine Food Database)`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -55,13 +55,11 @@
 
 ## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature Loop`)
 
-تم إنجاز **الميزة الأولى `F1 — Auth, Medical Disclaimer & Patient Device Pass`** بالكامل على فرع `feat/f1-auth-patient-pass` مع 20 اختبار `Vitest` (Unit + Integration تشمل التشفير والانتهاء وإعادة الاستخدام والإلغاء الفوري وIDOR وحماية الأدوار وRate Limit):
-- بعد اعتماد المستخدم ودمج `F1` في `main`، ابدأ مباشرة من **الميزة الثانية `F2 — Patient Health Profile & Custom Limits`** (تفاصيلها في `docs/features.md`):
-  1. اعرض خطة `F2` المختصرة وانتظر موافقة المستخدم (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
-  2. أنشئ فرع `feat/f2-patient-profile` ونفّذ: `GET/PATCH /api/patient/profile` + حساب الحدود الافتراضية (`KDIGO/NKF` + `ADA`) + منع `is_dialysis = true` برسالة طبية واضحة + شاشة `/caregiver/profile` + اختبارات `Vitest` (Unit + Integration + رفض `403` لجلسة المريضة).
-
-### ملاحظة مفيدة قبل `F3`
-عند الوصول إلى `F3 (Levantine Food Database)`، اسأل المستخدم إن أراد تزويدنا بقائمة بأكثر 20–30 أكلة شامية تأكلها والدته فعلياً لتضمينها بالكامل في بذرة الأكلات الأولى (`40` أكلة).
+تم دمج **الميزة الأولى `F1`** في `main` وإنجاز **الميزة الثانية `F2 — Patient Health Profile & Custom Limits`** على فرع `feat/f2-patient-profile`:
+- بعد اعتماد ودمج `F2` في `main`، ابدأ مباشرة من **الميزة الثالثة `F3 — Levantine Food Database & Zero-AI Search`** (تفاصيلها في `docs/features.md`):
+  1. اسأل المستخدم أولاً إن أراد تزويدنا بقائمة بأكثر 20–30 أكلة شامية تأكلها والدته فعلياً لتضمينها بالكامل في بذرة الـ 40 أكلة الأولى.
+  2. اعرض خطة `F3` المختصرة وانتظر موافقته (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
+  3. أنشئ فرع `feat/f3-levantine-foods` ونفّذ: `arabic-normalizer` + سكريبت بذرة `40` أكلة شامية بمقاييس البيت + `GET /api/foods?q=&category=` + شاشة `/` للبحث الفوري والتصنيفات + اختبارات `Vitest`.
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F2** وانتظر موافقتي قبل التنفيذ.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F3** وانتظر موافقتي قبل التنفيذ.
