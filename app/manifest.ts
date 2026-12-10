@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "معك — رفيقك الغذائي اليومي",
+    short_name: "معك",
+    description:
+      "تطبيق عربي مساند لتنظيم الأكل الشامي ومتابعة السكر والضغط لمرضى السكري والضغط والكلى.",
+    start_url: "/",
+    display: "standalone",
+    dir: "rtl",
+    lang: "ar",
+    background_color: "#F2F5F3",
+    theme_color: "#1E563B",
+    icons: [
+      {
+        src: "/favicon.ico",
+        sizes: "any",
+        type: "image/x-icon",
+      },
+    ],
+  };
+}

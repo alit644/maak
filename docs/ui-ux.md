@@ -1,4 +1,4 @@
-# UI/UX — (اسم مؤقت) رفيق الأكل لمرضى السكري والضغط والكلى
+# UI/UX — معك (Maak)
 
 > Status: **Approved**  ·  Last updated: 2026-12-10  ·  📍 Phase 4/8 — UI/UX Design
 

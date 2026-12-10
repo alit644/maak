@@ -1,4 +1,4 @@
-# Architecture — (اسم مؤقت) رفيق الأكل لمرضى السكري والضغط والكلى
+# Architecture — معك (Maak)
 
 > Status: **Approved**  ·  Last updated: 2026-12-10  ·  📍 Phase 3/8 — Solution Architecture
 
@@ -297,29 +297,30 @@ erDiagram
 
 ```text
 ├── docs/                        # requirements.md, features.md, architecture.md, decisions.md, ui-ux.md
-├── src/
-│   ├── app/
-│   │   ├── (auth)/              # login, register, pair/[code]
-│   │   ├── (patient)/           # الصفحة الرئيسية للمريضة: بحث، تقييم، تسجيل سريع، اليوم
-│   │   ├── (caregiver)/         # إعداد الملف الصحي، الحدود، أجهزة المريضة، تقرير الطبيب
-│   │   ├── api/                 # Route Handlers
-│   │   ├── manifest.ts          # PWA manifest (عربي RTL + أيقونات)
-│   │   └── layout.tsx           # dir="rtl", خط عربي، Medical Disclaimer footer
-│   ├── components/ui/           # shadcn/ui primitives
-│   ├── db/
-│   │   ├── schema.ts            # Drizzle schema
-│   │   ├── index.ts             # Neon Postgres client
-│   │   ├── migrations/          # Drizzle SQL migrations
-│   │   └── seed/                # 35–50 Levantine foods + household portions
-│   ├── features/
-│   │   ├── auth/                # Better Auth + Patient Device Pass
-│   │   ├── patient-profile/     # Profile & limits logic + UI
-│   │   ├── foods/               # Arabic text normalization + search + food cards
-│   │   ├── rules-engine/        # Pure TS multi-condition engine (0 AI)
-│   │   ├── meal-logs/           # Daily logging & remaining budget calculation
-│   │   ├── readings/            # Glucose/BP logging + critical safety alerts
-│   │   └── reports/             # Doctor visit report aggregation & print layout
-│   └── lib/                     # env validation, arabic normalizer, date/tz helpers
+├── handoff.md                   # ملخص الانتقال السلس بين الجلسات
+├── app/
+│   ├── (auth)/                  # login, register, pair/[code]
+│   ├── (patient)/               # الصفحة الرئيسية للمريضة: بحث، تقييم، تسجيل سريع، اليوم
+│   ├── (caregiver)/             # إعداد الملف الصحي، الحدود، أجهزة المريضة، تقرير الطبيب
+│   ├── api/                     # Route Handlers
+│   ├── manifest.ts              # PWA manifest (عربي RTL + أيقونات)
+│   ├── globals.css              # Design tokens (معك — Maak)
+│   └── layout.tsx               # dir="rtl", IBM Plex Sans Arabic, Medical Disclaimer footer
+├── components/ui/               # shadcn/ui primitives
+├── db/
+│   ├── schema.ts                # Drizzle schema (MVP tables)
+│   ├── index.ts                 # PostgreSQL / Neon Drizzle client
+│   ├── migrations/              # Drizzle SQL migrations
+│   └── seed/                    # 40 Levantine foods + household portions
+├── features/
+│   ├── auth/                    # Better Auth + Patient Device Pass
+│   ├── patient-profile/         # Profile & limits logic + UI
+│   ├── foods/                   # Arabic text normalization + search + food cards
+│   ├── rules-engine/            # Pure TS multi-condition engine (0 AI)
+│   ├── meal-logs/               # Daily logging & remaining budget calculation
+│   ├── readings/                # Glucose/BP logging + critical safety alerts
+│   └── reports/                 # Doctor visit report aggregation & print layout
+├── lib/                         # env validation, cn(), arabic normalizer, date/tz helpers
 ├── tests/
 │   ├── unit/                    # Rules engine, Arabic search normalizer, safety alerts
 │   ├── integration/             # API + DB + IDOR authorization tests

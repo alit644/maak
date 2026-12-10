@@ -1,3 +1,41 @@
+# AGENTS.md — معك (Maak)
+
+> Project-specific working rules for AI agents. **Always read this file and `handoff.md` first before changing any code.**
+
+## 1. Project Overview
+- **What it does:** تطبيق ويب عربي (`PWA` — `RTL`) مساند لمرضى **السكري (إنسولين) + ارتفاع الضغط + قصور الكلى بدون غسيل (`CKD Stages 3–4`)** ومرافقيهم. يجيب بسرعة عن *"هل أقدر آكل هذا؟ وكم؟"* في **المطبخ الشامي** بمقاييس البيت عبر محرّك قواعد حتمي (`0 AI` في الـ MVP)، مع سجل الوجبات والسكر والضغط وتقرير زيارة الطبيب.
+- **Stack:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, PostgreSQL (Neon), Drizzle ORM, Better Auth, Zod, Vitest.
+- **Current status:** Read `handoff.md` and `docs/features.md` for what is done and what is next.
+
+## 2. Source of Truth (`docs/`)
+Read the relevant docs before making changes. If a change contradicts them, stop and propose updating the doc first:
+- `handoff.md` — concise session handoff, current phase, and exact next step
+- `docs/requirements.md` — problem, primary persona, roles, FR/NFR, MVP scope
+- `docs/architecture.md` — tech stack, ERD, APIs, auth, security, testing strategy
+- `docs/ui-ux.md` — user flows, 9 MVP screens, senior-first RTL visual tokens, states
+- `docs/features.md` — ordered vertical-slice backlog (`F1`–`F7`), acceptance criteria, progress
+- `docs/decisions.md` — Architecture Decision Records (`ADR-001` to `ADR-004`)
+
+## 3. Common Commands
+- Dev server: `npm run dev`
+- Lint: `npm run lint`
+- Typecheck: `npm run typecheck`
+- Tests: `npm test`
+- Build: `npm run build`
+- DB generate migration: `npm run db:generate`
+- DB apply migration: `npm run db:migrate`
+
+## 4. Non-Negotiable Medical & Security Conventions
+- **Never calculate, suggest, or modify insulin or medication doses** anywhere in code or copy.
+- **Pre-dialysis CKD only in v1:** keep `is_dialysis = false` guardrail intact.
+- **Zero-AI Core:** the dietary rules engine (`features/rules-engine/`) must remain 100% deterministic pure TypeScript with zero AI dependency.
+- **Server-side authorization:** enforce Caregiver vs Patient permissions on every Route Handler / Server Action; never trust client-supplied `patientId`.
+- **Feature structure:** feature code lives under `features/<feature-name>/`; App Router routes live under `app/`; Drizzle schema & migrations live under `db/`.
+- **Validation & secrets:** validate all server inputs with Zod; never commit `.env` or secrets (update `.env.example` for new env vars).
+- **Workflow:** use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`). Every feature must have tests and pass `lint`, `typecheck`, `test`, and `build` before pushing.
+
+---
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

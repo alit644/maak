@@ -1,4 +1,4 @@
-# Architecture Decision Records — (اسم مؤقت) رفيق الأكل لمرضى السكري والضغط والكلى
+# Architecture Decision Records — معك (Maak)
 
 ## ADR-001 — Next.js App Router + Neon PostgreSQL + Drizzle ORM كـ PWA
 - **Date:** 2026-12-10

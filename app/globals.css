@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces & Neutrals (Pale Sage-Stone ground + Crisp White active sheets) */
+  --bg-canvas: #f2f5f3;
+  --bg-surface: #ffffff;
+  --border-subtle: #dce3de;
+  --ink-primary: #18221d;
+  --ink-secondary: #4a5951;
+
+  /* Primary Brand Action — Damascus Olive (WCAG AAA contrast with white) */
+  --brand-primary: #1e563b;
+  --brand-primary-hover: #16422d;
+  --brand-on-primary: #ffffff;
+
+  /* Semantic Verdict & Safety Colors (always paired with icon + Arabic text) */
+  --verdict-safe-ink: #175c38;
+  --verdict-safe-bg: #e8f6ee;
+  --verdict-safe-border: #a6dbbe;
+
+  --verdict-caution-ink: #854d0e;
+  --verdict-caution-bg: #fef6e2;
+  --verdict-caution-border: #f2ce7e;
+
+  --verdict-avoid-ink: #9b1c1c;
+  --verdict-avoid-bg: #fdecec;
+  --verdict-avoid-border: #f3a8a8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-border-subtle: var(--border-subtle);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-secondary);
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-foreground: var(--brand-on-primary);
+  --color-safe-ink: var(--verdict-safe-ink);
+  --color-safe-bg: var(--verdict-safe-bg);
+  --color-safe-border: var(--verdict-safe-border);
+  --color-caution-ink: var(--verdict-caution-ink);
+  --color-caution-bg: var(--verdict-caution-bg);
+  --color-caution-border: var(--verdict-caution-border);
+  --color-avoid-ink: var(--verdict-avoid-ink);
+  --color-avoid-bg: var(--verdict-avoid-bg);
+  --color-avoid-border: var(--verdict-avoid-border);
+  --font-sans: var(--font-ibm-plex-arabic), "Segoe UI", Tahoma, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 1.125rem; /* 18px base for senior readability */
+  line-height: 1.6;
+}
+
+@media print {
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    font-size: 12pt;
+  }
 }

@@ -1,6 +1,6 @@
-# Features & Backlog — (اسم مؤقت) رفيق الأكل لمرضى السكري والضغط والكلى
+# Features & Backlog — معك (Maak)
 
-> Status: **Draft (Ready for Phase 5 Gate)**  ·  Last updated: 2026-12-10  ·  📍 Phase 5/8 — Feature Backlog & Plan
+> Status: **Approved**  ·  Last updated: 2026-12-10  ·  📍 Phase 5/8 — Feature Backlog & Plan
 > Status legend: ⬜ Todo · 🟨 In progress · 🟦 In review · ✅ Done (tests + CI green + approved)
 
 ## MVP — Vertical Slices (in build order)
