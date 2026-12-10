@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** نهاية `Phase 6/8 — Foundation`  ·  **الخطوة القادمة:** `Phase 7/8 — Feature F1`
+> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — F1 In Review` (`feat/f1-auth-patient-pass`)  ·  **الخطوة القادمة:** موافقة المستخدم ودمج `F1` ثم البدء بـ `F2`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -40,7 +40,7 @@
    - تنبيهات حرجة فورية عند سكر `< 70` أو `>= 250 mg/dL` أو ضغط `>= 180/120`.
 2. **قلب النظام بدون AI (`ADR-002`):** محرّك القواعد الغذائية (`features/rules-engine/`) حتمي 100% (`Pure TypeScript` + قاعدة بيانات موثقة بمراجع `USDA` و`KDIGO/NKF` و`ADA`). طبقة المحادثة الذكية (`AI Chat`) مؤجلة إلى `V1.1` (`F8`).
 3. **الدخول والأمان (`ADR-003`):** `Better Auth` للمرافق + `Patient Device Pass` (رابط ربط لمرة واحدة لـ 15 دقيقة يُنشئ جلسة `HttpOnly` طويلة الأمد قابلة للإلغاء لهاتف الوالدة). الصلاحيات مفروضة 100% على الخادم مع منع IDOR.
-4. **تصميم كبار السن (`docs/ui-ux.md`):** خلفية `#F2F5F3` + لون أساسي زيتوني دمشقي `#1E563B` + خط `IBM Plex Sans Arabic` بحجم أساسي `18px` + أزرار لا تقل عن `48–56px` + عدم الاعتماد على اللون وحده.
+4. **تصميم كبار السن (`docs/ui-ux.md`):** خلفية دافئة `#FAF8F3` + لون أساسي أزرق هادئ دافئ `#1D5B8C` + خط `Alexandria` (`16px` للمرافق و`17–18px` للمريضة) + أزرار لا تقل عن `48–56px` + عدم الاعتماد على اللون وحده.
 5. **قاعدة Next.js 16:** اقرأ الأدلة ذات الصلة في `node_modules/next/dist/docs/` قبل كتابة أي API خاص بـ Next.js 16 (انظر `AGENTS.md`).
 6. **طريقة العمل (`engineer-mode` + Global Rules):** الرد بالعربية مع المصطلحات التقنية وأسماء الملفات بالإنجليزية؛ كل ميزة في فرع `feat/<short-name>`، تُختَبر وتجتاز `lint + typecheck + test + build` وCI أخضر، ثم **انتظار موافقة المستخدم** قبل الانتقال للميزة التالية.
 
@@ -55,20 +55,13 @@
 
 ## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature Loop`)
 
-ابدأ مباشرة من **الميزة الأولى `F1 — Auth, Medical Disclaimer & Patient Device Pass`** (تفاصيلها الكاملة في `docs/features.md`):
-1. اقرأ `AGENTS.md` و`docs/features.md` (قسم `F1`) و`docs/architecture.md` (قسم 4 و5 و6) و`docs/ui-ux.md` (شاشات `/login`, `/register`, `/pair/[code]`, `/caregiver/devices`).
-2. **اعرض خطة `F1` المختصرة على المستخدم وانتظر موافقته** (لأنها تمس المصادقة `Auth`).
-3. أنشئ فرع `feat/f1-auth-patient-pass` ونفّذ الشريحة العمودية كاملة:
-   - إعداد `Better Auth` مع Drizzle adapter (`features/auth/` + `/api/auth/[...all]`).
-   - إنشاء سجل مريض أولي + `patient_limits` افتراضية للمرافق الجديد مع حفظ `disclaimer_accepted_at`.
-   - نقاط ربط جهاز المريضة: `POST /api/patient-pass/create`, `POST /api/patient-pass/redeem`, `POST /api/patient-pass/revoke`.
-   - دوال حماية الخادم (`requireCaregiver`, `requirePatientOrCaregiver`) ومنع وصول جلسة المريضة إلى `/caregiver/*`.
-   - الشاشات: `/login`, `/register`, `/pair/[code]`, `/caregiver/devices` + شريط التنقل السفلي المبسط للمريضة (3 تبويبات فقط) وتنقل المرافق.
-   - اختبارات `Vitest` (unit + integration للـ token expiry وإلغاء الجلسة وIDOR).
-4. شغّل `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` وتأكد من نجاحها كلها، ثم ارفع الفرع وتحقق من **CI أخضر** وحدّث حالة `F1` في `docs/features.md` وهذه الوثيقة.
+تم إنجاز **الميزة الأولى `F1 — Auth, Medical Disclaimer & Patient Device Pass`** بالكامل على فرع `feat/f1-auth-patient-pass` مع 20 اختبار `Vitest` (Unit + Integration تشمل التشفير والانتهاء وإعادة الاستخدام والإلغاء الفوري وIDOR وحماية الأدوار وRate Limit):
+- بعد اعتماد المستخدم ودمج `F1` في `main`، ابدأ مباشرة من **الميزة الثانية `F2 — Patient Health Profile & Custom Limits`** (تفاصيلها في `docs/features.md`):
+  1. اعرض خطة `F2` المختصرة وانتظر موافقة المستخدم (التنفيذ خطوة بخطوة مع ملخص وموافقة بعد كل خطوة).
+  2. أنشئ فرع `feat/f2-patient-profile` ونفّذ: `GET/PATCH /api/patient/profile` + حساب الحدود الافتراضية (`KDIGO/NKF` + `ADA`) + منع `is_dialysis = true` برسالة طبية واضحة + شاشة `/caregiver/profile` + اختبارات `Vitest` (Unit + Integration + رفض `403` لجلسة المريضة).
 
 ### ملاحظة مفيدة قبل `F3`
 عند الوصول إلى `F3 (Levantine Food Database)`، اسأل المستخدم إن أراد تزويدنا بقائمة بأكثر 20–30 أكلة شامية تأكلها والدته فعلياً لتضمينها بالكامل في بذرة الأكلات الأولى (`40` أكلة).
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F1** وانتظر موافقتي قبل التنفيذ.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` بدءاً من خطة الميزة **F2** وانتظر موافقتي قبل التنفيذ.

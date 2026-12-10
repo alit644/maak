@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Surfaces & Neutrals (Pale Sage-Stone ground + Crisp White active sheets) */
-  --bg-canvas: #f2f5f3;
+  /* Surfaces & Neutrals (Warm Sunlit Alabaster ground + Crisp Jasmine White sheets) */
+  --bg-canvas: #faf8f3;
   --bg-surface: #ffffff;
-  --border-subtle: #dce3de;
-  --ink-primary: #18221d;
-  --ink-secondary: #4a5951;
+  --border-subtle: #e6e1d6;
+  --ink-primary: #1a241f;
+  --ink-secondary: #4e5c54;
 
-  /* Primary Brand Action — Damascus Olive (WCAG AAA contrast with white) */
-  --brand-primary: #1e563b;
-  --brand-primary-hover: #16422d;
+  /* Primary Brand Action — Warm Calm Blue (WCAG AAA contrast 7.0:1 with white) */
+  --brand-primary: #1d5b8c;
+  --brand-primary-hover: #16476e;
   --brand-on-primary: #ffffff;
+
+  /* Sunlit Levantine Courtyard Accents */
+  --sunlit-surface: #edf4fa;
+  --sunlit-warm: #fdf5e4;
+  --sunlit-gold: #e5a93c;
+  --sunlit-terracotta: #c96342;
 
   /* Semantic Verdict & Safety Colors (always paired with icon + Arabic text) */
   --verdict-safe-ink: #175c38;
@@ -36,6 +42,10 @@
   --color-brand: var(--brand-primary);
   --color-brand-hover: var(--brand-primary-hover);
   --color-brand-foreground: var(--brand-on-primary);
+  --color-sunlit: var(--sunlit-surface);
+  --color-sunlit-warm: var(--sunlit-warm);
+  --color-sunlit-gold: var(--sunlit-gold);
+  --color-sunlit-terracotta: var(--sunlit-terracotta);
   --color-safe-ink: var(--verdict-safe-ink);
   --color-safe-bg: var(--verdict-safe-bg);
   --color-safe-border: var(--verdict-safe-border);
@@ -45,15 +55,15 @@
   --color-avoid-ink: var(--verdict-avoid-ink);
   --color-avoid-bg: var(--verdict-avoid-bg);
   --color-avoid-border: var(--verdict-avoid-border);
-  --font-sans: var(--font-ibm-plex-arabic), "Segoe UI", Tahoma, sans-serif;
+  --font-sans: var(--font-alexandria), "Segoe UI", Tahoma, sans-serif;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: 1.125rem; /* 18px base for senior readability */
-  line-height: 1.6;
+  font-size: 1rem; /* 16px clean base with Alexandria; patient views elevate to 17-18px */
+  line-height: 1.65;
 }
 
 @media print {

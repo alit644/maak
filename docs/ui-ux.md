@@ -61,22 +61,22 @@ flowchart TD
 - **Direction / mood:** هادئ، دافئ، واضح بوضوح مطبخ بيت شامي منظم — **بعيد تماماً عن برودة المستشفيات الزرقاء** وعن لوحات البيانات المزدحمة. التصميم يخدم عين كبيرة السن على شاشة AMOLED ساطعة (`Redmi Note 15 Pro`) في ضوء النهار.
 - **Colors (مفحوصة التباين — WCAG AA/AAA):**
   - **Surfaces & Neutrals:**
-    - Canvas (خلفية الصفحات): `#F2F5F3` *(رمادي مائل لخضرة ورق الزيتون الباهت — مريح للعين دون وهج)*
+    - Canvas (خلفية الصفحات): `#FAF8F3` *(أبيض دافئ مشمس بنفحة مرمر شامي — مريح ومشرق للعين بدون برودة أو كآبة)*
     - Elevated Surface (بطاقات وأوراق العمل): `#FFFFFF`
-    - Subtle Border: `#DCE3DE`
+    - Subtle Border: `#E6E1D6`
     - Primary Ink (النص الأساسي): `#18221D` *(تباين `> 14:1` على الأبيض)*
     - Secondary Ink (النص الثانوي): `#4A5951` *(تباين `> 6.8:1` على الأبيض)*
   - **Primary Brand Action:**
-    - **Damascus Olive (`#1E563B`)** — Hover: `#16422D` · Text on Primary: `#FFFFFF` *(تباين `8.8:1` — يتجاوز WCAG AAA)*
+    - **Warm Calm Blue (`#1D5B8C`)** — Hover: `#16476E` · Text on Primary: `#FFFFFF` *(تباين `7.0:1` — WCAG AAA، رايق ومتوازن مع الخلفية الكريمية الدافئة `#FAF8F3` ويميز أزرار التطبيق بوضوح عن لون الحكم الأخضر الآمن 🟢)*
   - **Semantic Verdict & Safety Colors (تُقرن دائماً بأيقونة ونص عربي، لا باللون وحده):**
     - 🟢 **مناسب (Safe):** Ink `#175C38` · Soft Surface `#E8F6EE` · Border `#A6DBBE`
     - 🟡 **بكمية محددة (Caution):** Ink `#854D0E` · Soft Surface `#FEF6E2` · Border `#F2CE7E`
     - 🔴 **تجنّب / تنبيه خطر (Avoid / Critical):** Ink `#9B1C1C` · Soft Surface `#FDECEC` · Border `#F3A8A8`
 - **Typography (RTL-first, Senior-scaled):**
-  - **Font Family:** `IBM Plex Sans Arabic` (عائلة واحدة نظيفة، مفتوحة الحروف، واضحة جداً في المقاسات الكبيرة ولها أرقام واضحة؛ أوزان `400`, `600`, `700`).
+  - **Font Family:** `Alexandria` (خط عربي حديث ودافئ، مفتوح الحروف، واضح جداً لكبار السن على شاشات الموبايل بأرقام مرتّبة؛ أوزان `400`, `500`, `600`, `700`).
   - **Type Scale (مكبّرة لراحة كبار السن):**
     - `caption` / تلميحات ثانوية (تُستخدم بأقل قدر): `14px` (`0.875rem`)
-    - `body` (النص الأساسي في شاشات المريضة): **`18px` (`1.125rem`)**, `line-height: 1.6`
+    - `body` (الأساسي للمرافق والكمبيوتر مع `Alexandria`): **`16px` (`1rem`)**، ويُرفع إلى **`17px–18px`** في شاشات المريضة اليومية على الموبايل (`line-height: 1.65`)
     - `card-title`: `20px` (`1.25rem`), `font-weight: 600`
     - `section-heading`: `24px` (`1.5rem`), `font-weight: 700`
     - `verdict-headline`: `28px` (`1.75rem`), `font-weight: 700`

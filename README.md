@@ -11,7 +11,7 @@
 
 ## التقنيات
 - **Framework:** Next.js 16 (App Router) · React 19 · TypeScript (strict)
-- **Styling:** Tailwind CSS 4 (RTL-first · `IBM Plex Sans Arabic`) · `lucide-react`
+- **Styling:** Tailwind CSS 4 (RTL-first · `Alexandria`) · `lucide-react`
 - **Database:** PostgreSQL (Neon) · Drizzle ORM
 - **Auth & Validation:** Better Auth + Patient Device Pass · Zod
 - **Testing & CI:** Vitest · GitHub Actions

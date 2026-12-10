@@ -24,4 +24,11 @@ export function getDb() {
   return drizzle(globalForDb.postgresClient, { schema });
 }
 
+export async function closeDb(): Promise<void> {
+  if (globalForDb.postgresClient) {
+    await globalForDb.postgresClient.end();
+    globalForDb.postgresClient = undefined;
+  }
+}
+
 export type Database = ReturnType<typeof getDb>;

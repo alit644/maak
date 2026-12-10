@@ -1,13 +1,13 @@
 # Features & Backlog — معك (Maak)
 
-> Status: **Approved**  ·  Last updated: 2026-12-10  ·  📍 Phase 5/8 — Feature Backlog & Plan
+> Status: **Active (Phase 7/8 — Feature Loop)**  ·  Last updated: 2026-12-10  ·  📍 Phase 7/8 — Feature Loop
 > Status legend: ⬜ Todo · 🟨 In progress · 🟦 In review · ✅ Done (tests + CI green + approved)
 
 ## MVP — Vertical Slices (in build order)
 
 | # | Feature | Covers | Size | Depends on | Status |
 |---|---|---|---|---|---|
-| **F1** | Auth, Medical Disclaimer & Patient Device Pass | `FR-02`, `FR-10` | M | — | ⬜ |
+| **F1** | Auth, Medical Disclaimer & Patient Device Pass | `FR-02`, `FR-10` | M | — | 🟦 |
 | **F2** | Patient Health Profile & Custom Limits | `FR-01` | S | F1 | ⬜ |
 | **F3** | Levantine Food Database & Zero-AI Search | `FR-03`, `FR-05` | M | F2 | ⬜ |
 | **F4** | Multi-Condition Rules Engine & Interactive Verdict Plate | `FR-04`, `FR-10` | L | F2, F3 | ⬜ |
@@ -20,11 +20,11 @@
 ### F1 — Auth, Medical Disclaimer & Patient Device Pass
 - **Description:** نظام دخول مزدوج وآمن: تسجيل ودخول المرافق بالبريد وكلمة المرور عبر `Better Auth` مع إقرار إخلاء المسؤولية الطبي، وإنشاء رابط ربط سريع صالح لـ 15 دقيقة يفتحه المرافق مرة واحدة على هاتف المريضة (`Redmi Note 15 Pro`) لتفعيل جلسة `HttpOnly` طويلة الأمد بدون كلمة مرور، مع إمكانية إلغائها في أي وقت.
 - **Acceptance criteria:**
-  - [ ] يستطيع المرافق إنشاء حساب وتسجيل الدخول والخروج بأمان، ولا يكتمل التسجيل دون الموافقة على إخلاء المسؤولية الطبي.
-  - [ ] يستطيع المرافق توليد رابط ربط سريع (`/pair/[code]`) صالح لـ 15 دقيقة، ومشاهدة الأجهزة المرتبطة وإلغاء أي جلسة فوراً.
-  - [ ] عند فتح الرابط على هاتف المريضة والضغط على `ابدأ الاستخدام`، تُنشأ جلسة جهاز `HttpOnly` وتدخل المريضة مباشرة إلى `/` دون كلمة مرور؛ وعند انتهاء صلاحية الرابط أو إلغاء الجلسة يُرفض الدخول برسالة واضحة.
-  - [ ] حماية جميع المسارات على الخادم: جلسة المريضة لا يمكنها الوصول لمسارات `/caregiver/*`، والمرافق A لا يمكنه الوصول لبيانات المريض الخاص بالمرافق B.
-  - [ ] إعداد `manifest.ts` الأساسي لتثبيت التطبيق كـ PWA عربي (`dir="rtl"`).
+  - [x] يستطيع المرافق إنشاء حساب وتسجيل الدخول والخروج بأمان، ولا يكتمل التسجيل دون الموافقة على إخلاء المسؤولية الطبي.
+  - [x] يستطيع المرافق توليد رابط ربط سريع (`/pair/[code]`) صالح لـ 15 دقيقة، ومشاهدة الأجهزة المرتبطة وإلغاء أي جلسة فوراً.
+  - [x] عند فتح الرابط على هاتف المريضة والضغط على `ابدأ الاستخدام`، تُنشأ جلسة جهاز `HttpOnly` وتدخل المريضة مباشرة إلى `/` دون كلمة مرور؛ وعند انتهاء صلاحية الرابط أو إلغاء الجلسة يُرفض الدخول برسالة واضحة.
+  - [x] حماية جميع المسارات على الخادم: جلسة المريضة لا يمكنها الوصول لمسارات `/caregiver/*`، والمرافق A لا يمكنه الوصول لبيانات المريض الخاص بالمرافق B.
+  - [x] إعداد `manifest.ts` الأساسي لتثبيت التطبيق كـ PWA عربي (`dir="rtl"`).
 - **DB tables:** `users`, `patients` (سجل أولي عند التسجيل), `patient_device_sessions` (+ جداول جلسات Better Auth).
 - **APIs / actions:** `POST /api/auth/[...all]`, `POST /api/patient-pass/create`, `POST /api/patient-pass/redeem`, `POST /api/patient-pass/revoke`.
 - **Screens:** `/login`, `/register`, `/pair/[code]`, `/caregiver/devices`, وهيكل التنقل الأساسي (`Patient 3-tab Bottom Nav` + `Caregiver Nav`).
@@ -32,7 +32,7 @@
   - *Unit:* توليد وتشفير/التحقق من `SHA-256` token وانتهاء الصلاحية.
   - *Integration:* تسجيل/دخول، استهلاك الرابط مرة واحدة (فشل إعادة الاستخدام)، إلغاء الجلسة، واختبار عزل الصلاحيات (IDOR / Role guard).
   - *E2E:* المرافق يولّد رابطاً → تفعيل جلسة المريضة → منع وصولها لـ `/caregiver/devices`.
-- **Notes:** يُبنى هنا هيكل `layout.tsx` العربي (`IBM Plex Sans Arabic`, `dir="rtl"`, تباين عالٍ) وتذييل إخلاء المسؤولية.
+- **Notes:** يُبنى هنا هيكل `layout.tsx` العربي (`Alexandria`, `dir="rtl"`, تباين عالٍ) وتذييل إخلاء المسؤولية.
 
 ---
 

@@ -305,7 +305,7 @@ erDiagram
 │   ├── api/                     # Route Handlers
 │   ├── manifest.ts              # PWA manifest (عربي RTL + أيقونات)
 │   ├── globals.css              # Design tokens (معك — Maak)
-│   └── layout.tsx               # dir="rtl", IBM Plex Sans Arabic, Medical Disclaimer footer
+│   └── layout.tsx               # dir="rtl", Alexandria, Medical Disclaimer footer
 ├── components/ui/               # shadcn/ui primitives
 ├── db/
 │   ├── schema.ts                # Drizzle schema (MVP tables)
