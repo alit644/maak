@@ -2,19 +2,19 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PatientGreetingHero } from "@/components/layout/patient-greeting-hero";
 import { AuthDishPreview } from "@/features/auth/components/auth-dish-preview";
 import { getSessionContext } from "@/features/auth/session";
 import { getCachedStandardFoodsCatalog } from "@/features/foods/catalog-cache";
-import { FoodExplorer } from "@/features/foods/components/food-explorer";
+import { PatientHomeTable } from "@/features/foods/components/patient-home-table";
 
 function HomeSkeleton() {
   return (
-    <div className="mx-auto max-w-xl space-y-5 px-4 py-10">
-      <div className="h-36 w-full animate-pulse rounded-3xl bg-surface" />
-      <div className="h-14 w-full animate-pulse rounded-2xl bg-surface" />
-      <div className="h-24 w-full animate-pulse rounded-2xl bg-surface" />
-      <div className="h-24 w-full animate-pulse rounded-2xl bg-surface" />
+    <div className="space-y-6">
+      <div className="h-56 w-full animate-pulse bg-sunlit/50" />
+      <div className="mx-auto max-w-xl space-y-4 px-4">
+        <div className="h-14 w-full animate-pulse rounded-2xl bg-surface" />
+        <div className="h-40 w-full animate-pulse rounded-3xl bg-surface" />
+      </div>
     </div>
   );
 }
@@ -72,13 +72,13 @@ async function HomeContent() {
     );
   }
 
-  const initialFoods = await getCachedStandardFoodsCatalog();
+  const catalog = await getCachedStandardFoodsCatalog();
 
   return (
-    <div className="space-y-6">
-      <PatientGreetingHero patientDisplayName={session.patientDisplayName} />
-      <FoodExplorer initialFoods={initialFoods} />
-    </div>
+    <PatientHomeTable
+      patientDisplayName={session.patientDisplayName}
+      catalog={catalog}
+    />
   );
 }
 

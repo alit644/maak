@@ -44,12 +44,14 @@ async function ReadingsGuard() {
 
 export default function ReadingsPlaceholderPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="h-44 w-full animate-pulse rounded-3xl bg-surface" />
-      }
-    >
-      <ReadingsGuard />
-    </Suspense>
+    <div className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
+      <Suspense
+        fallback={
+          <div className="h-44 w-full animate-pulse rounded-3xl bg-surface" />
+        }
+      >
+        <ReadingsGuard />
+      </Suspense>
+    </div>
   );
 }

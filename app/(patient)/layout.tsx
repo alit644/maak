@@ -8,9 +8,14 @@ import { getSessionContext } from "@/features/auth/session";
 function PatientShellSkeleton() {
   return (
     <div className="min-h-[calc(100dvh-56px)] bg-canvas">
-      <div className="mx-auto max-w-xl space-y-5 px-4 py-8">
-        <div className="h-10 w-48 animate-pulse rounded-xl bg-surface" />
-        <div className="h-44 w-full animate-pulse rounded-2xl bg-surface" />
+      <div className="h-56 w-full animate-pulse bg-sunlit/50" />
+      <div className="mx-auto max-w-xl space-y-4 px-4 py-6">
+        <div className="h-36 w-full animate-pulse rounded-3xl bg-surface" />
+        <div className="grid grid-cols-3 gap-3">
+          <div className="h-28 animate-pulse rounded-2xl bg-surface" />
+          <div className="h-28 animate-pulse rounded-2xl bg-surface" />
+          <div className="h-28 animate-pulse rounded-2xl bg-surface" />
+        </div>
       </div>
     </div>
   );
@@ -25,36 +30,21 @@ async function PatientSessionShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-56px)] bg-canvas pb-28">
-      <header className="border-b border-border-subtle/80 bg-surface/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-sm font-bold text-brand-foreground shadow-xs">
-              م
-            </span>
-            <div>
-              <p className="text-sm font-bold leading-tight text-ink">معك</p>
-              <p className="text-xs text-ink-muted">
-                سفرة {session.patientDisplayName}
-              </p>
-            </div>
-          </div>
-
-          {session.actorRole === "caregiver" ? (
-            <Link
-              href="/caregiver/devices"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-brand/20 bg-sunlit px-3 text-xs font-semibold text-brand transition-colors hover:bg-safe-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              <Settings2 className="h-4 w-4" aria-hidden="true" />
-              <span>لوحة المرافق</span>
-            </Link>
-          ) : null}
+    <div className="relative min-h-[calc(100dvh-56px)] bg-canvas pb-28 text-[17px]">
+      {/* Discreet floating pill ONLY when caregiver previews the patient screen — zero navbar clutter for mother */}
+      {session.actorRole === "caregiver" ? (
+        <div className="pointer-events-none fixed end-4 top-3 z-40 print:hidden">
+          <Link
+            href="/caregiver/profile"
+            className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-ink/12 bg-surface/90 px-3.5 text-xs font-bold text-brand shadow-sm backdrop-blur-md transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>لوحة المرافق</span>
+          </Link>
         </div>
-      </header>
+      ) : null}
 
-      <main className="mx-auto w-full max-w-xl px-4 py-6 text-[17px]">
-        {children}
-      </main>
+      <main className="w-full">{children}</main>
 
       <PatientBottomNav />
     </div>
