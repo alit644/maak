@@ -44,12 +44,14 @@ async function TodayGuard() {
 
 export default function TodayPlaceholderPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="h-44 w-full animate-pulse rounded-3xl bg-surface" />
-      }
-    >
-      <TodayGuard />
-    </Suspense>
+    <div className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
+      <Suspense
+        fallback={
+          <div className="h-44 w-full animate-pulse rounded-3xl bg-surface" />
+        }
+      >
+        <TodayGuard />
+      </Suspense>
+    </div>
   );
 }
