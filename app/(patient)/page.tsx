@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -33,9 +34,14 @@ async function HomeContent() {
         <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
             <div className="inline-flex items-center gap-2.5">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-base font-bold text-brand-foreground shadow-xs">
-                م
-              </span>
+              <Image
+                src="/logo.svg"
+                alt="شعار معك"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-xl shadow-xs"
+                priority
+              />
               <span className="text-2xl font-bold text-ink">معك</span>
             </div>
 

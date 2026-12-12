@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   },
   description:
     "تطبيق عربي مساند لمعرفة الأكل الشامي المناسب ومتابعة السكر والضغط لمرضى السكري والضغط والكلى.",
+  icons: {
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    shortcut: ["/logo.svg"],
+    apple: [{ url: "/logo.svg", type: "image/svg+xml" }],
+  },
 };
 
 export const viewport: Viewport = {

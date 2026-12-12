@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AuthDishPreview } from "@/features/auth/components/auth-dish-preview";
@@ -67,9 +68,14 @@ export function AuthShell({ mode, heading, lead, children }: AuthShellProps) {
         <div className="relative z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-base font-bold text-brand-foreground">
-                م
-              </span>
+              <Image
+                src="/logo.svg"
+                alt="شعار معك"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-xl shadow-xs"
+                priority
+              />
               <span className="text-xl font-bold tracking-tight text-ink">
                 معك
               </span>
