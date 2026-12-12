@@ -2,16 +2,21 @@
 
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronUp,
   Droplets,
   HeartPulse,
   Info,
+  Loader2,
   ShieldCheck,
   Sparkles,
+  Utensils,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CATEGORY_LABELS } from "@/features/foods/categories";
 import { DishMotif } from "@/features/foods/components/dish-motif";
@@ -136,13 +141,22 @@ export function FoodDetailPreview({
   profile,
   todayConsumed,
 }: FoodDetailPreviewProps) {
+  const router = useRouter();
   const defaultId = food.defaultPortion?.id ?? food.portions[0]?.id ?? "";
   const [ui, setUi] = useState<{
     selectedPortionId: string;
     showFullNutrition: boolean;
+    consumed: NutrientTotals;
+    logStatus: "idle" | "saving" | "saved" | "error";
+    logError: string | null;
+    lastLoggedLabel: string | null;
   }>({
     selectedPortionId: defaultId,
     showFullNutrition: false,
+    consumed: todayConsumed,
+    logStatus: "idle",
+    logError: null,
+    lastLoggedLabel: null,
   });
 
   const selectedPortion =
@@ -157,12 +171,12 @@ export function FoodDetailPreview({
     return evaluateMeal({
       profile,
       mealTotals: selectedPortion,
-      todayConsumed,
+      todayConsumed: ui.consumed,
       selectedPortionId: selectedPortion.id,
       availablePortions: food.portions,
       swapTipAr: food.swapTipAr,
     });
-  }, [food.portions, food.swapTipAr, profile, selectedPortion, todayConsumed]);
+  }, [food.portions, food.swapTipAr, profile, selectedPortion, ui.consumed]);
 
   const portionVerdicts = useMemo(() => {
     const map = new Map<string, VerdictLevel>();
@@ -172,12 +186,67 @@ export function FoodDetailPreview({
         evaluateQuickVerdict({
           profile,
           portion,
-          todayConsumed,
+          todayConsumed: ui.consumed,
         }),
       );
     }
     return map;
-  }, [food.portions, profile, todayConsumed]);
+  }, [food.portions, profile, ui.consumed]);
+
+  async function handleLogMeal() {
+    if (!selectedPortion || ui.logStatus === "saving") return;
+
+    setUi((prev) => ({
+      ...prev,
+      logStatus: "saving",
+      logError: null,
+    }));
+
+    try {
+      const response = await fetch("/api/meals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: [
+            {
+              foodId: food.id,
+              portionId: selectedPortion.id,
+              quantity: 1,
+            },
+          ],
+        }),
+      });
+
+      const data = (await response.json()) as {
+        error?: string;
+        consumed?: NutrientTotals;
+      };
+
+      if (!response.ok) {
+        setUi((prev) => ({
+          ...prev,
+          logStatus: "error",
+          logError: data.error ?? "تعذّر تسجيل الوجبة، يرجى المحاولة مرة أخرى.",
+        }));
+        return;
+      }
+
+      setUi((prev) => ({
+        ...prev,
+        consumed: data.consumed ?? prev.consumed,
+        logStatus: "saved",
+        logError: null,
+        lastLoggedLabel: `${food.nameAr} (${selectedPortion.labelAr})`,
+      }));
+      router.refresh();
+    } catch {
+      setUi((prev) => ({
+        ...prev,
+        logStatus: "error",
+        logError: "تعذّر الاتصال بالخادم، يرجى المحاولة مجدداً.",
+      }));
+    }
+  }
 
   const verdictMeta = evaluation
     ? VERDICT_META[evaluation.overallVerdict]
@@ -307,6 +376,8 @@ export function FoodDetailPreview({
                     setUi((prev) => ({
                       ...prev,
                       selectedPortionId: portion.id,
+                      logStatus: prev.logStatus === "saved" ? "idle" : prev.logStatus,
+                      logError: null,
                     }))
                   }
                   aria-pressed={active}
@@ -340,6 +411,57 @@ export function FoodDetailPreview({
               );
             })}
           </div>
+
+          {/* One-tap meal logging action (medium, calm proportion) */}
+          {selectedPortion ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle/80 pt-4">
+              <button
+                type="button"
+                onClick={handleLogMeal}
+                disabled={ui.logStatus === "saving"}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                {ui.logStatus === "saving" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>جاري التسجيل...</span>
+                  </>
+                ) : (
+                  <>
+                    <Utensils className="h-4 w-4" aria-hidden="true" />
+                    <span>أكلتها — سجّلها بيومي</span>
+                  </>
+                )}
+              </button>
+
+              {ui.logStatus === "saved" && ui.lastLoggedLabel ? (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-safe-border bg-safe-bg px-3.5 py-2 text-xs font-bold text-safe-ink"
+                >
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>تم حفظ «{ui.lastLoggedLabel}»</span>
+                  <Link
+                    href="/today"
+                    prefetch={false}
+                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:opacity-80"
+                  >
+                    <span>شوفي يومي</span>
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
+
+              {ui.logStatus === "error" && ui.logError ? (
+                <p
+                  role="alert"
+                  className="w-full rounded-xl border border-avoid-border bg-avoid-bg px-3.5 py-2 text-xs font-bold text-avoid-ink"
+                >
+                  {ui.logError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </section>
 
         {/* 3. Three Transparent Condition Lenses */}

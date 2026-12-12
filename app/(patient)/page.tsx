@@ -7,11 +7,9 @@ import { AuthDishPreview } from "@/features/auth/components/auth-dish-preview";
 import { getSessionContext } from "@/features/auth/session";
 import { getCachedStandardFoodsCatalog } from "@/features/foods/catalog-cache";
 import { PatientHomeTable } from "@/features/foods/components/patient-home-table";
+import { listTodayMealLogs } from "@/features/meal-logs/service";
 import { evaluateQuickVerdict } from "@/features/rules-engine/engine";
-import {
-  getPatientRuleProfile,
-  getTodayConsumedTotals,
-} from "@/features/rules-engine/service";
+import { getPatientRuleProfile } from "@/features/rules-engine/service";
 
 function HomeSkeleton() {
   return (
@@ -80,10 +78,10 @@ async function HomeContent() {
 
   const db = getDb();
   const now = new Date();
-  const [rawCatalog, profile, todayConsumed] = await Promise.all([
+  const [rawCatalog, profile, todayData] = await Promise.all([
     getCachedStandardFoodsCatalog(),
     getPatientRuleProfile(db, session.patientId),
-    getTodayConsumedTotals(db, session.patientId, now),
+    listTodayMealLogs(db, { patientId: session.patientId, now }),
   ]);
 
   const catalog = profile
@@ -92,7 +90,7 @@ async function HomeContent() {
         quickVerdict: evaluateQuickVerdict({
           profile,
           portion: food.defaultPortion,
-          todayConsumed,
+          todayConsumed: todayData.consumed,
         }),
       }))
     : rawCatalog;
@@ -101,6 +99,7 @@ async function HomeContent() {
     <PatientHomeTable
       patientDisplayName={session.patientDisplayName}
       catalog={catalog}
+      todayBudget={todayData.budget}
     />
   );
 }
