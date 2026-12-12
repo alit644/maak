@@ -3,6 +3,8 @@
 import {
   CalendarCheck,
   Clock,
+  Droplets,
+  HeartPulse,
   Loader2,
   Plus,
   Trash2,
@@ -19,12 +21,38 @@ import {
   type DailyBudgetSummary,
   type MealLogDto,
 } from "@/features/meal-logs/types";
+import {
+  GLUCOSE_CONTEXT_LABELS_AR,
+  type AlertLevel,
+  type HealthReadingDto,
+} from "@/features/readings/types";
 import { VerdictBadge } from "@/features/rules-engine/components/verdict-badge";
 
 interface TodayDashboardProps {
   initialMeals: MealLogDto[];
   initialBudget: DailyBudgetSummary;
+  initialReadings?: HealthReadingDto[];
 }
+
+const READING_ALERT_STYLES: Record<AlertLevel, { labelAr: string; cls: string }> =
+  {
+    normal: {
+      labelAr: "مريح",
+      cls: "border-safe-border bg-safe-bg text-safe-ink",
+    },
+    warning: {
+      labelAr: "انتباه",
+      cls: "border-caution-border bg-caution-bg text-caution-ink",
+    },
+    critical_low: {
+      labelAr: "هبوط خطر",
+      cls: "border-avoid-border bg-avoid-bg text-avoid-ink",
+    },
+    critical_high: {
+      labelAr: "ارتفاع خطر",
+      cls: "border-avoid-border bg-avoid-bg text-avoid-ink",
+    },
+  };
 
 const STATUS_STYLES: Record<
   BudgetStatusLevel,
@@ -88,6 +116,7 @@ function BudgetBarRow({ bar }: { bar: DailyBudgetBar }) {
 export function TodayDashboard({
   initialMeals,
   initialBudget,
+  initialReadings = [],
 }: TodayDashboardProps) {
   const router = useRouter();
   const [state, setState] = useState<{
@@ -333,6 +362,78 @@ export function TodayDashboard({
                     <span>
                       فوسفور {Math.round(meal.totals.phosphorusMg)} ملغ
                     </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* Today's Health Readings Section */}
+      <section aria-label="قياسات اليوم" className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-ink">قياسات اليوم</h2>
+          <Link
+            href="/readings"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-border-subtle bg-surface px-3 text-xs font-bold text-brand hover:border-brand/50 hover:bg-sunlit/40"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>تسجيل قياس</span>
+          </Link>
+        </div>
+
+        {initialReadings.length === 0 ? (
+          <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-5 text-center">
+            <p className="text-sm font-medium text-ink-muted">
+              لا توجد قراءات سكر أو ضغط مسجّلة اليوم بعد.
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {initialReadings.map((reading) => {
+              const badge = READING_ALERT_STYLES[reading.alertLevel];
+              return (
+                <li
+                  key={reading.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-surface p-3.5"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sunlit text-brand">
+                      {reading.readingType === "glucose" ? (
+                        <Droplets className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <HeartPulse className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          dir="ltr"
+                          className="text-base font-bold tabular-nums text-ink"
+                        >
+                          {reading.readingType === "glucose"
+                            ? `${reading.glucoseMgDl} mg/dL`
+                            : `${reading.systolicMmhg}/${reading.diastolicMmhg} mmHg`}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${badge.cls}`}
+                        >
+                          {badge.labelAr}
+                        </span>
+                      </div>
+                      <p className="text-xs text-ink-muted">
+                        <span className="tabular-nums">
+                          {formatLevantTimeAr(reading.measuredAt)}
+                        </span>
+                        {reading.glucoseContext
+                          ? ` · ${GLUCOSE_CONTEXT_LABELS_AR[reading.glucoseContext]}`
+                          : ""}
+                        {reading.relatedMealSummaryAr
+                          ? ` · ${reading.relatedMealSummaryAr}`
+                          : ""}
+                      </p>
+                    </div>
                   </div>
                 </li>
               );
