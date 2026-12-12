@@ -1,3 +1,5 @@
+import type { VerdictLevel } from "@/features/rules-engine/types";
+
 export const FOOD_CATEGORIES = [
   "breakfast",
   "lunch",
@@ -33,4 +35,5 @@ export interface FoodItemDto {
   swapTipAr: string | null;
   defaultPortion: FoodPortionDto | null;
   portions: FoodPortionDto[];
+  quickVerdict?: VerdictLevel;
 }

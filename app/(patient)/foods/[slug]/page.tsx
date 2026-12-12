@@ -4,12 +4,36 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { getDb } from "@/db";
 import { getSessionContext } from "@/features/auth/session";
 import { getCachedStandardFoodBySlug } from "@/features/foods/catalog-cache";
 import { FoodDetailPreview } from "@/features/foods/components/food-detail-preview";
+import { computeReferenceLimits } from "@/features/patient-profile/defaults";
+import {
+  getPatientRuleProfile,
+  getTodayConsumedTotals,
+} from "@/features/rules-engine/service";
+import type { PatientRuleProfile } from "@/features/rules-engine/types";
 
 export const metadata: Metadata = {
-  title: "تفاصيل الأكلة",
+  title: "صحن الحكم التفاعلي",
+};
+
+const FALLBACK_PROFILE: PatientRuleProfile = {
+  hasDiabetes: true,
+  diabetesTreatment: "insulin",
+  hasHypertension: true,
+  hasCkd: true,
+  ckdStage: "stage_4",
+  ckdFunctionPercent: null,
+  isDialysis: false,
+  limits: computeReferenceLimits({
+    hasDiabetes: true,
+    diabetesTreatment: "insulin",
+    hasHypertension: true,
+    hasCkd: true,
+    ckdStage: "stage_4",
+  }),
 };
 
 function FoodDetailSkeleton() {
@@ -17,8 +41,9 @@ function FoodDetailSkeleton() {
     <div className="space-y-6">
       <div className="h-44 w-full animate-pulse bg-sunlit/60" />
       <div className="mx-auto max-w-xl space-y-4 px-4 sm:px-6">
+        <div className="h-36 w-full animate-pulse rounded-3xl bg-surface" />
+        <div className="h-32 w-full animate-pulse rounded-3xl bg-surface" />
         <div className="h-40 w-full animate-pulse rounded-3xl bg-surface" />
-        <div className="h-28 w-full animate-pulse rounded-3xl bg-surface" />
       </div>
     </div>
   );
@@ -36,7 +61,14 @@ async function FoodDetailContent({
   }
 
   const { slug } = await params;
-  const food = await getCachedStandardFoodBySlug(slug);
+  const db = getDb();
+  const now = new Date();
+
+  const [food, profile, todayConsumed] = await Promise.all([
+    getCachedStandardFoodBySlug(slug),
+    getPatientRuleProfile(db, session.patientId),
+    getTodayConsumedTotals(db, session.patientId, now),
+  ]);
 
   if (!food) {
     return (
@@ -63,7 +95,13 @@ async function FoodDetailContent({
     );
   }
 
-  return <FoodDetailPreview food={food} />;
+  return (
+    <FoodDetailPreview
+      food={food}
+      profile={profile ?? FALLBACK_PROFILE}
+      todayConsumed={todayConsumed}
+    />
+  );
 }
 
 export default function FoodDetailPage({

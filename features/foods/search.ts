@@ -21,6 +21,10 @@ export {
 export const foodSearchQuerySchema = z.object({
   q: z.string().trim().max(80, "نص البحث طويل جداً.").optional().default(""),
   category: z.enum(FOOD_CATEGORIES).optional(),
+  safeOnly: z
+    .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
+    .optional()
+    .transform((v) => v === true || v === "true" || v === "1"),
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
 });
 

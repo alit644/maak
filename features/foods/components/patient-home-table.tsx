@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Coffee,
@@ -19,6 +20,7 @@ import { CATEGORY_LABELS } from "@/features/foods/categories";
 import { DishMotif } from "@/features/foods/components/dish-motif";
 import { filterAndRankFoods } from "@/features/foods/filter";
 import type { FoodCategory, FoodItemDto } from "@/features/foods/types";
+import { VerdictBadge } from "@/features/rules-engine/components/verdict-badge";
 
 export type MealDoorId = "breakfast" | "lunch" | "dinner" | "light";
 
@@ -164,10 +166,12 @@ export function PatientHomeTable({
     query: string;
     chosenDoor: MealDoorId | null;
     showAllInDoor: boolean;
+    safeOnly: boolean;
   }>({
     query: "",
     chosenDoor: null,
     showAllInDoor: false,
+    safeOnly: false,
   });
 
   const activeDoorId = ui.chosenDoor ?? atmosphere.defaultDoor;
@@ -175,15 +179,20 @@ export function PatientHomeTable({
   const trimmedQuery = ui.query.trim();
   const isSearching = trimmedQuery.length > 0;
 
+  const activeCatalog = useMemo(() => {
+    if (!ui.safeOnly) return catalog;
+    return catalog.filter((item) => item.quickVerdict === "green");
+  }, [catalog, ui.safeOnly]);
+
   // Instant Zero-AI search results (capped at 8 to prevent vertical list fatigue)
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
-    return filterAndRankFoods(catalog, { q: trimmedQuery, limit: 8 });
-  }, [catalog, isSearching, trimmedQuery]);
+    return filterAndRankFoods(activeCatalog, { q: trimmedQuery, limit: 8 });
+  }, [activeCatalog, isSearching, trimmedQuery]);
 
   // Curated dishes for the active meal door ONLY (never all 40!)
   const doorDishes = useMemo(() => {
-    const matching = catalog.filter((item) =>
+    const matching = activeCatalog.filter((item) =>
       activeDoor.categories.includes(item.category),
     );
     const bySlug = new Map(matching.map((f) => [f.slug, f]));
@@ -202,12 +211,12 @@ export function PatientHomeTable({
       all: [...featured, ...remaining],
       curatedFour: [...featured, ...remaining].slice(0, 4),
     };
-  }, [activeDoor, catalog]);
+  }, [activeCatalog, activeDoor]);
 
   // Companion bread & mezze sides (6 items, shown quietly as compact side plates)
   const sidePlates = useMemo(
-    () => catalog.filter((item) => item.category === "side"),
-    [catalog],
+    () => activeCatalog.filter((item) => item.category === "side"),
+    [activeCatalog],
   );
 
   const visibleTableDishes = ui.showAllInDoor
@@ -309,26 +318,44 @@ export function PatientHomeTable({
               ) : null}
             </div>
 
-            {/* One-tap conversational quick suggestions for the current meal */}
-            {!isSearching ? (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="pe-1 text-xs font-semibold text-ink-muted">
-                  سؤال سريع:
-                </span>
-                {activeDoor.quickSuggestions.map((word) => (
-                  <button
-                    key={word}
-                    type="button"
-                    onClick={() =>
-                      setUi((prev) => ({ ...prev, query: word }))
-                    }
-                    className="min-h-[34px] rounded-full border border-border-subtle bg-surface/85 px-3 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                  >
-                    {word}
-                  </button>
-                ))}
-              </div>
-            ) : null}
+            {/* Safe-only filter toggle + one-tap conversational quick suggestions */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setUi((prev) => ({ ...prev, safeOnly: !prev.safeOnly }))
+                }
+                aria-pressed={ui.safeOnly}
+                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  ui.safeOnly
+                    ? "border-safe-ink bg-safe-ink text-white shadow-xs"
+                    : "border-safe-border bg-safe-bg text-safe-ink hover:border-safe-ink"
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>المناسب لي</span>
+              </button>
+
+              {!isSearching ? (
+                <>
+                  <span className="pe-0.5 text-xs font-semibold text-ink-muted">
+                    سؤال سريع:
+                  </span>
+                  {activeDoor.quickSuggestions.map((word) => (
+                    <button
+                      key={word}
+                      type="button"
+                      onClick={() =>
+                        setUi((prev) => ({ ...prev, query: word }))
+                      }
+                      className="min-h-[36px] rounded-full border border-border-subtle bg-surface/85 px-3 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    >
+                      {word}
+                    </button>
+                  ))}
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
       </section>
@@ -359,19 +386,35 @@ export function PatientHomeTable({
                   <UtensilsCrossed className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <p className="mt-3 text-lg font-bold text-ink">
-                  ما لقينا «{trimmedQuery}» في القائمة الحالية
+                  {ui.safeOnly
+                    ? `ما لقينا خياراً مناسباً تماماً لـ «${trimmedQuery}» حالياً`
+                    : `ما لقينا «${trimmedQuery}» في القائمة الحالية`}
                 </p>
                 <p className="mt-1 text-sm text-ink-muted">
-                  جرّبي كلمة أقصر مثل «عدس» أو «دجاج» أو «جبنة»، أو اختاري من
-                  سفرة اليوم.
+                  {ui.safeOnly
+                    ? "جرّبي إيقاف فلتر «المناسب لي» لمشاهدة الأكلة مع الحصة المخفّفة المناسبة."
+                    : "جرّبي كلمة أقصر مثل «عدس» أو «دجاج» أو «جبنة»، أو اختاري من سفرة اليوم."}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setUi((prev) => ({ ...prev, query: "" }))}
-                  className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand px-6 text-sm font-bold text-brand-foreground hover:bg-brand-hover"
-                >
-                  العودة إلى {activeDoor.tableTitle}
-                </button>
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  {ui.safeOnly ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setUi((prev) => ({ ...prev, safeOnly: false }))
+                      }
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-brand bg-surface px-5 text-sm font-bold text-brand hover:bg-sunlit"
+                    >
+                      عرض جميع النتائج
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setUi((prev) => ({ ...prev, query: "" }))}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-brand px-6 text-sm font-bold text-brand-foreground hover:bg-brand-hover"
+                  >
+                    العودة إلى {activeDoor.tableTitle}
+                  </button>
+                </div>
               </div>
             ) : (
               <ul className="space-y-2.5">
@@ -387,6 +430,9 @@ export function PatientHomeTable({
                           <h3 className="text-base font-bold text-ink group-hover:text-brand">
                             {food.nameAr}
                           </h3>
+                          {food.quickVerdict ? (
+                            <VerdictBadge verdict={food.quickVerdict} size="sm" />
+                          ) : null}
                           <span className="text-xs text-ink-muted">
                             · {CATEGORY_LABELS[food.category]}
                           </span>
@@ -477,10 +523,18 @@ export function PatientHomeTable({
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sunlit-warm px-3 py-0.5 text-xs font-bold text-caution-ink">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>طبق مقترح لهذا الوقت</span>
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sunlit-warm px-3 py-0.5 text-xs font-bold text-caution-ink">
+                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>طبق مقترح لهذا الوقت</span>
+                        </span>
+                        {leadDish.quickVerdict ? (
+                          <VerdictBadge
+                            verdict={leadDish.quickVerdict}
+                            size="sm"
+                          />
+                        ) : null}
+                      </div>
                       <h3 className="text-xl font-bold text-ink group-hover:text-brand">
                         {leadDish.nameAr}
                       </h3>
@@ -506,6 +560,25 @@ export function PatientHomeTable({
                     </p>
                   ) : null}
                 </Link>
+              ) : ui.safeOnly ? (
+                <div className="rounded-3xl border border-border-subtle bg-surface px-6 py-8 text-center">
+                  <p className="text-base font-bold text-ink">
+                    لا توجد أطباق بشارة «مناسب» في {activeDoor.doorLabel} حالياً
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    يمكنك إيقاف الفلتر لرؤية الخيارات بكمية محددة أو اختيار وقت
+                    آخر.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setUi((prev) => ({ ...prev, safeOnly: false }))
+                    }
+                    className="mt-4 inline-flex min-h-[46px] items-center justify-center rounded-xl bg-brand px-5 text-sm font-bold text-brand-foreground hover:bg-brand-hover"
+                  >
+                    عرض جميع خيارات {activeDoor.doorLabel}
+                  </button>
+                </div>
               ) : null}
 
               {/* Companion Dishes Grid (3 calm ceramic cards — NOT a 40-item wall!) */}
@@ -517,11 +590,31 @@ export function PatientHomeTable({
                       href={`/foods/${dish.slug}`}
                       className="group flex items-center gap-3.5 rounded-2xl border border-border-subtle bg-surface p-4 transition-all hover:border-brand/50 hover:bg-sunlit/20 sm:flex-col sm:items-start sm:justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
-                      <DishMotif category={dish.category} slug={dish.slug} />
+                      <div className="flex shrink-0 items-center justify-between gap-2 sm:w-full">
+                        <DishMotif category={dish.category} slug={dish.slug} />
+                        {dish.quickVerdict ? (
+                          <span className="hidden sm:inline-flex">
+                            <VerdictBadge
+                              verdict={dish.quickVerdict}
+                              size="sm"
+                            />
+                          </span>
+                        ) : null}
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-bold leading-snug text-ink group-hover:text-brand">
-                          {dish.nameAr}
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="text-base font-bold leading-snug text-ink group-hover:text-brand">
+                            {dish.nameAr}
+                          </h3>
+                          {dish.quickVerdict ? (
+                            <span className="sm:hidden">
+                              <VerdictBadge
+                                verdict={dish.quickVerdict}
+                                size="sm"
+                              />
+                            </span>
+                          ) : null}
+                        </div>
                         {dish.defaultPortion ? (
                           <p className="mt-1 text-xs font-semibold text-ink-muted">
                             {dish.defaultPortion.labelAr}
@@ -594,11 +687,13 @@ export function PatientHomeTable({
                         slug={side.slug}
                         size="sm"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1 space-y-1">
                         <p className="truncate text-sm font-bold text-ink group-hover:text-brand">
                           {side.nameAr}
                         </p>
-                        {side.defaultPortion ? (
+                        {side.quickVerdict ? (
+                          <VerdictBadge verdict={side.quickVerdict} size="sm" />
+                        ) : side.defaultPortion ? (
                           <p className="truncate text-xs text-ink-muted">
                             {side.defaultPortion.labelAr}
                           </p>

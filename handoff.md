@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-10  ·  **المرحلة الحالية:** `Phase 7/8 — Feature Loop` (`F1 ✅`, `F2 ✅`, `F3 ✅` على `main`)  ·  **الخطوة القادمة:** `Feature F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`
+> **آخر تحديث:** 2026-12-12  ·  **المرحلة الحالية:** `Phase 7/8 — Feature Loop` (`F1 ✅`, `F2 ✅`, `F3 ✅`, `F4 ✅`)  ·  **الخطوة القادمة:** `Feature F5 — Daily Meal Log & Remaining Budget`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -29,7 +29,7 @@
 | **Phase 4 — UI/UX Design** | ✅ معتمد | `docs/ui-ux.md` (9 شاشات، توكنز الألوان والخط، "صحن الحكم التفاعلي") |
 | **Phase 5 — Feature Backlog** | ✅ معتمد | `docs/features.md` (`F1`–`F7` vertical slices + V1.1 backlog) |
 | **Phase 6 — Foundation** | ✅ مكتمل | Next.js `16.5.1` + Drizzle ORM (`db/schema.ts` + initial SQL migration) + Vitest + GitHub Actions CI + PWA manifest + Arabic RTL tokens + `AGENTS.md` |
-| **Phase 7 — Features F1..F3** | ✅ مكتمل على `main` | `F1` (Auth + Disclaimer + Patient Device Pass) · `F2` (Health Profile & Custom Limits) · `F3` (`40` أكلة شامية + `"use cache"` + Zero-AI Search) — `43/43` اختبار Vitest ناجح وCI أخضر |
+| **Phase 7 — Features F1..F4** | ✅ مكتمل | `F1` (Auth + Disclaimer + Patient Device Pass) · `F2` (Health Profile & Custom Limits) · `F3` (`40` أكلة شامية + `"use cache"` + Zero-AI Search) · `F4` (Multi-Condition Rules Engine `0 AI` + `POST /api/foods/evaluate` + «صحن الحكم التفاعلي» + شارات الحكم وفلتر `المناسب لي`) — `58/58` اختبار Vitest ناجح |
 
 ---
 
@@ -60,18 +60,18 @@
 
 ---
 
-## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature F4`)
+## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature F5`)
 
-تم إنجاز ودمج **`F1` ✅** و**`F2` ✅** و**`F3` ✅** في `main` (`43/43` اختبار `Vitest` ناجح، وقاعدة Neon مغذّاة بالـ `40` أكلة شامية عبر `pnpm db:seed`).
+تم إنجاز **`F1` ✅** و**`F2` ✅** و**`F3` ✅** و**`F4` ✅** (`58/58` اختبار `Vitest` ناجح).
 
-ابدأ الجلسة القادمة مباشرة من قلب المشروع **الميزة الرابعة `F4 — Multi-Condition Rules Engine & Interactive Verdict Plate`** (تفاصيلها في `docs/features.md`):
-1. اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md` (قسم `F4`) و`docs/architecture.md` (قسم 2 و4) و`docs/ui-ux.md` (صحن الحكم التفاعلي).
-2. **اعرض خطة `F4` مقسّمة لخطوات صغيرة واضحة وانتظر موافقة المستخدم** قبل كتابة أي كود.
-3. أنشئ فرع `feat/f4-rules-engine-verdict-plate` ونفّذ خطوة بخطوة:
-   - محرّك القواعد الحتمي النقي (`features/rules-engine/` — `0 AI`) للأمراض الثلاثة معاً (`Strictest-Wins: 🔴 > 🟡 > 🟢`)، اقتراح أكبر حصة منزلية آمنة، وحاجز سلامة الإنسولين (عدم اقتراح قطع النشويات تماماً).
-   - `POST /api/foods/evaluate` + دمج شارة الحكم المبدئية وفلتر `🟢 المناسب لي` في البحث على `/`.
-   - شاشة **«صحن الحكم التفاعلي»** الحية والمشرقة في `/foods/[slug]` (تتغير لحظياً عند تبديل الحصة المنزلية مع العدسات الثلاث وصندوق التعديل الذكي).
-   - تغطية اختبارات شاملة 100% للمحرّك في `Vitest` (Unit + Integration).
+ابدأ الجلسة القادمة مباشرة من **الميزة الخامسة `F5 — Daily Meal Log & Remaining Budget`** (تفاصيلها في `docs/features.md`):
+1. اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md` (قسم `F5`) و`docs/architecture.md` (قسم 3 و4) و`docs/ui-ux.md` (شاشة `يومي` `/today`).
+2. **اعرض خطة `F5` مقسّمة لخطوات صغيرة واضحة وانتظر موافقة المستخدم** قبل كتابة أي كود.
+3. أنشئ فرع `feat/f5-daily-meal-log-budget` ونفّذ خطوة بخطوة:
+   - `GET /api/meals` و`POST /api/meals` و`DELETE /api/meals/[id]` مع حفظ snapshot للقيم الغذائية وعزل صلاحيات المريض.
+   - زر `سجّلت إني أكلت هالوجبة` بضغطة واحدة في `/foods/[slug]` + الشريط الهادئ لملخص اليوم في `/`.
+   - شاشة `/today` بأشرطة الميزانية اليومية المتبقية (نشويات، صوديوم، بوتاسيوم، فوسفور) والخط الزمني للوجبات مع الحذف.
+   - اختبارات Unit + Integration شاملة للتجميع والحذف وعزل IDOR.
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` (خطوة بخطوة مع انتظار موافقتي بعد كل خطوة) بدءاً من خطة الميزة **F4**.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` (خطوة بخطوة مع انتظار موافقتي بعد كل خطوة) بدءاً من خطة الميزة **F5**.
