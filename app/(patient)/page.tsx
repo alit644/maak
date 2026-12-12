@@ -2,10 +2,16 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { getDb } from "@/db";
 import { AuthDishPreview } from "@/features/auth/components/auth-dish-preview";
 import { getSessionContext } from "@/features/auth/session";
 import { getCachedStandardFoodsCatalog } from "@/features/foods/catalog-cache";
 import { PatientHomeTable } from "@/features/foods/components/patient-home-table";
+import { evaluateQuickVerdict } from "@/features/rules-engine/engine";
+import {
+  getPatientRuleProfile,
+  getTodayConsumedTotals,
+} from "@/features/rules-engine/service";
 
 function HomeSkeleton() {
   return (
@@ -72,7 +78,24 @@ async function HomeContent() {
     );
   }
 
-  const catalog = await getCachedStandardFoodsCatalog();
+  const db = getDb();
+  const now = new Date();
+  const [rawCatalog, profile, todayConsumed] = await Promise.all([
+    getCachedStandardFoodsCatalog(),
+    getPatientRuleProfile(db, session.patientId),
+    getTodayConsumedTotals(db, session.patientId, now),
+  ]);
+
+  const catalog = profile
+    ? rawCatalog.map((food) => ({
+        ...food,
+        quickVerdict: evaluateQuickVerdict({
+          profile,
+          portion: food.defaultPortion,
+          todayConsumed,
+        }),
+      }))
+    : rawCatalog;
 
   return (
     <PatientHomeTable

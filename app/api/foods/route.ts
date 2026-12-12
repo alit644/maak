@@ -8,6 +8,11 @@ import {
   foodSearchQuerySchema,
   searchFoods,
 } from "@/features/foods/search";
+import { evaluateQuickVerdict } from "@/features/rules-engine/engine";
+import {
+  getPatientRuleProfile,
+  getTodayConsumedTotals,
+} from "@/features/rules-engine/service";
 
 export async function GET(request: Request): Promise<Response> {
   let session;
@@ -22,10 +27,12 @@ export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const rawCategory = url.searchParams.get("category") ?? undefined;
   const rawLimit = url.searchParams.get("limit") ?? undefined;
+  const rawSafeOnly = url.searchParams.get("safeOnly") ?? undefined;
 
   const parsed = foodSearchQuerySchema.safeParse({
     q: url.searchParams.get("q") ?? "",
     category: rawCategory && rawCategory !== "all" ? rawCategory : undefined,
+    safeOnly: rawSafeOnly,
     limit: rawLimit,
   });
 
@@ -36,17 +43,42 @@ export async function GET(request: Request): Promise<Response> {
     );
   }
 
-  const items = await searchFoods(getDb(), {
-    q: parsed.data.q,
-    category: parsed.data.category,
-    patientId: session.patientId,
-    limit: parsed.data.limit,
-  });
+  const db = getDb();
+  const now = new Date();
+
+  const [rawItems, profile, todayConsumed] = await Promise.all([
+    searchFoods(db, {
+      q: parsed.data.q,
+      category: parsed.data.category,
+      patientId: session.patientId,
+      // Fetch full matching set before safeOnly filter so limit applies accurately
+      limit: parsed.data.safeOnly ? 100 : parsed.data.limit,
+    }),
+    getPatientRuleProfile(db, session.patientId),
+    getTodayConsumedTotals(db, session.patientId, now),
+  ]);
+
+  const enriched = profile
+    ? rawItems.map((food) => ({
+        ...food,
+        quickVerdict: evaluateQuickVerdict({
+          profile,
+          portion: food.defaultPortion,
+          todayConsumed,
+        }),
+      }))
+    : rawItems;
+
+  const filtered = parsed.data.safeOnly
+    ? enriched
+        .filter((food) => food.quickVerdict === "green")
+        .slice(0, parsed.data.limit)
+    : enriched;
 
   return NextResponse.json(
     {
-      foods: items,
-      total: items.length,
+      foods: filtered,
+      total: filtered.length,
     },
     { status: 200 },
   );
