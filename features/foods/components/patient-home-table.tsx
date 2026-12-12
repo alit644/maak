@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  CalendarCheck,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -20,6 +21,7 @@ import { CATEGORY_LABELS } from "@/features/foods/categories";
 import { DishMotif } from "@/features/foods/components/dish-motif";
 import { filterAndRankFoods } from "@/features/foods/filter";
 import type { FoodCategory, FoodItemDto } from "@/features/foods/types";
+import type { DailyBudgetSummary } from "@/features/meal-logs/types";
 import { VerdictBadge } from "@/features/rules-engine/components/verdict-badge";
 
 export type MealDoorId = "breakfast" | "lunch" | "dinner" | "light";
@@ -27,6 +29,7 @@ export type MealDoorId = "breakfast" | "lunch" | "dinner" | "light";
 interface PatientHomeTableProps {
   patientDisplayName: string;
   catalog: FoodItemDto[];
+  todayBudget?: DailyBudgetSummary;
 }
 
 interface DoorConfig {
@@ -158,6 +161,7 @@ function getAtmosphereForHour(hour: number | null): TimeAtmosphere {
 export function PatientHomeTable({
   patientDisplayName,
   catalog,
+  todayBudget,
 }: PatientHomeTableProps) {
   const hour = useSyncExternalStore(subscribeNoop, getClientHour, getServerHour);
   const atmosphere = getAtmosphereForHour(hour);
@@ -361,7 +365,40 @@ export function PatientHomeTable({
       </section>
 
       {/* Main Content Stage */}
-      <div className="mx-auto max-w-xl space-y-8 px-4 pb-8 pt-3 sm:px-6">
+      <div className="mx-auto max-w-xl space-y-7 px-4 pb-8 pt-3 sm:px-6">
+        {/* Quiet Daily Summary Strip (only shown when at least 1 meal is logged today) */}
+        {todayBudget && todayBudget.mealsCount > 0 && !isSearching ? (
+          <Link
+            href="/today"
+            className="group flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-sm transition-colors hover:border-brand/50 hover:bg-sunlit/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sunlit text-brand">
+                <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-bold text-ink">
+                  سجّلتِ اليوم {todayBudget.mealsCount}{" "}
+                  {todayBudget.mealsCount === 1
+                    ? "وجبة"
+                    : todayBudget.mealsCount === 2
+                      ? "وجبتين"
+                      : "وجبات"}
+                </p>
+                <p className="text-xs text-ink-muted">
+                  اضغطي لمتابعة المتبقي من ميزانية يومك
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
+              <span>يومي</span>
+              <ArrowLeft
+                className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </Link>
+        ) : null}
         {isSearching ? (
           /* ================================================================
              FOCUSED SEARCH STAGE (Only appears when she asks about a dish!)
