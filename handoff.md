@@ -1,6 +1,6 @@
 # Handoff — معك (Maak)
 
-> **آخر تحديث:** 2026-12-12  ·  **المرحلة الحالية:** `Phase 7/8 — Feature Loop` (`F1 ✅`, `F2 ✅`, `F3 ✅`, `F4 ✅`, `F5 ✅`)  ·  **الخطوة القادمة:** `Feature F6 — Home Glucose & BP Log + Critical Safety Alerts`
+> **آخر تحديث:** 2026-12-12  ·  **المرحلة الحالية:** `Phase 7/8 — Feature Loop` (`F1 ✅`, `F2 ✅`, `F3 ✅`, `F4 ✅`, `F5 ✅`, `F6 ✅`)  ·  **الخطوة القادمة:** `Feature F7 — Doctor Visit Report (Printable / PDF)`
 > **المستودع (GitHub Private):** `https://github.com/alit644/maak.git` (فرع `main`)
 
 ---
@@ -29,7 +29,7 @@
 | **Phase 4 — UI/UX Design** | ✅ معتمد | `docs/ui-ux.md` (9 شاشات، توكنز الألوان والخط، "صحن الحكم التفاعلي") |
 | **Phase 5 — Feature Backlog** | ✅ معتمد | `docs/features.md` (`F1`–`F7` vertical slices + V1.1 backlog) |
 | **Phase 6 — Foundation** | ✅ مكتمل | Next.js `16.5.1` + Drizzle ORM (`db/schema.ts` + initial SQL migration) + Vitest + GitHub Actions CI + PWA manifest + Arabic RTL tokens + `AGENTS.md` |
-| **Phase 7 — Features F1..F5** | ✅ مكتمل | `F1` (Auth + Disclaimer + Patient Device Pass) · `F2` (Health Profile & Custom Limits) · `F3` (`40` أكلة شامية + `"use cache"` + Zero-AI Search) · `F4` (Multi-Condition Rules Engine `0 AI` + «صحن الحكم التفاعلي» + `المناسب لي`) · `F5` (Daily Meal Log + `/api/meals` + شاشة `يومي` `/today` بأشرطة الميزانية والخط الزمني والحذف) — `65/65` اختبار Vitest ناجح |
+| **Phase 7 — Features F1..F6** | ✅ مكتمل | `F1` (Auth + Patient Device Pass) · `F2` (Health Profile & Custom Limits) · `F3` (`40` أكلة شامية + `"use cache"`) · `F4` (Multi-Condition Rules Engine `0 AI` + «صحن الحكم التفاعلي») · `F5` (Daily Meal Log + `/today`) · `F6` (Home Glucose & BP Log + `/readings` + Critical Safety Alerts + دمج `/today`) — `72/72` اختبار Vitest ناجح |
 
 ---
 
@@ -60,18 +60,18 @@
 
 ---
 
-## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature F6`)
+## 5. الخطوة القادمة بالضبط للجلسة الجديدة (`Phase 7/8 — Feature F7 — آخر ميزة في الـ MVP`)
 
-تم إنجاز **`F1` ✅** و**`F2` ✅** و**`F3` ✅** و**`F4` ✅** و**`F5` ✅** (`65/65` اختبار `Vitest` ناجح).
+تم إنجاز **`F1` ✅** إلى **`F6` ✅** (`72/72` اختبار `Vitest` ناجح).
 
-ابدأ الجلسة القادمة مباشرة من **الميزة السادسة `F6 — Home Glucose & BP Log + Critical Safety Alerts`** (تفاصيلها في `docs/features.md`):
-1. اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md` (قسم `F6`) و`docs/architecture.md` (قسم 3 و4) و`docs/ui-ux.md` (شاشة `قياساتي` `/readings`).
-2. **اعرض خطة `F6` مقسّمة لخطوات صغيرة واضحة وانتظر موافقة المستخدم** قبل كتابة أي كود.
-3. أنشئ فرع `feat/f6-readings-safety-alerts` ونفّذ خطوة بخطوة:
-   - دالة `evaluateReadingSafety` النقية لتنبيهات السلامة الحرجة (`< 70`, `>= 250 mg/dL`, ضغط `>= 180/120`) **دون أي ذكر أو اقتراح لجرعات الإنسولين أو الأدوية**.
-   - `GET/POST /api/readings` و`DELETE /api/readings/[id]` مع الربط التلقائي بآخر وجبة خلال 4 ساعات عند اختيار `بعد الأكل بساعتين` وعزل IDOR.
-   - شاشة `/readings` بحجم متوسط ومرتّب + دمج قراءات اليوم في الخط الزمني داخل `/today`.
-   - اختبارات Unit + Integration شاملة للقيم الحدية وعزل الصلاحيات.
+ابدأ الجلسة القادمة مباشرة من آخر ميزة في الـ MVP: **الميزة السابعة `F7 — Doctor Visit Report (Printable / PDF)`** (تفاصيلها في `docs/features.md`):
+1. اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md` (قسم `F7`) و`docs/architecture.md` (قسم 3 و4) و`docs/ui-ux.md` (شاشة `/caregiver/report`).
+2. **اعرض خطة `F7` مقسّمة لخطوات صغيرة واضحة وانتظر موافقة المستخدم** قبل كتابة أي كود.
+3. أنشئ فرع `feat/f7-doctor-visit-report` ونفّذ خطوة بخطوة:
+   - دالة تجميع التقرير النقية (`features/reports/`) لحساب المتوسطات وربط القراءات المرتفعة بالوجبات التي سبقتها خلال 1–4 ساعات (`7` / `14` / `30` يوماً).
+   - `GET /api/reports/doctor?days=14` محمي للمرافق فقط (`403` لجلسة المريضة + عزل IDOR).
+   - شاشة `/caregiver/report` بحجم متوسط ومرتّب + زر `طباعة / حفظ PDF` بتنسيق `@media print` نظيف على ورق `A4`.
+   - اختبارات Unit + Integration شاملة، ثم الانتقال إلى `Phase 8/8 — Release & Beyond`.
 
 ### أمر جاهز لبدء الجلسة الجديدة (انسخه كما هو)
-> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` (خطوة بخطوة مع انتظار موافقتي بعد كل خطوة) بدءاً من خطة الميزة **F6**.
+> اقرأ `AGENTS.md` و`handoff.md` و`docs/features.md`، ثم أكمل العمل على مشروع **معك (`maak`)** حسب منهجية `engineer-mode` (خطوة بخطوة مع انتظار موافقتي بعد كل خطوة) بدءاً من خطة الميزة **F7**.

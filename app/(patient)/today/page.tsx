@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { getSessionContext } from "@/features/auth/session";
 import { TodayDashboard } from "@/features/meal-logs/components/today-dashboard";
 import { listTodayMealLogs } from "@/features/meal-logs/service";
+import { listTodayReadings } from "@/features/readings/service";
 
 export const metadata: Metadata = {
   title: "يومي",
@@ -28,16 +29,25 @@ async function TodayContent() {
     redirect("/login");
   }
 
-  const data = await listTodayMealLogs(getDb(), {
-    patientId: session.patientId,
-    now: new Date(),
-  });
+  const db = getDb();
+  const now = new Date();
+  const [mealsData, readingsData] = await Promise.all([
+    listTodayMealLogs(db, {
+      patientId: session.patientId,
+      now,
+    }),
+    listTodayReadings(db, {
+      patientId: session.patientId,
+      now,
+    }),
+  ]);
 
   return (
     <TodayDashboard
-      key={`${data.budget.mealsCount}-${data.meals[0]?.id ?? "empty"}`}
-      initialMeals={data.meals}
-      initialBudget={data.budget}
+      key={`${mealsData.budget.mealsCount}-${mealsData.meals[0]?.id ?? "empty"}-${readingsData.readings.length}-${readingsData.readings[0]?.id ?? "empty"}`}
+      initialMeals={mealsData.meals}
+      initialBudget={mealsData.budget}
+      initialReadings={readingsData.readings}
     />
   );
 }
